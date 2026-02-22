@@ -1,20 +1,20 @@
 ### Core API & Protocols
 
-- [HTTP REST API](http-rest-api)
-- [TCP Protocol](tcp-protocol)
-- [Discovery Protocol](discovery-protocol)
-- [Authentication](authentication)
+- [HTTP REST API](HTTP-REST-API)
+- [TCP Protocol](TCP-Protocol)
+- [Discovery Protocol](Discovery-Protocol)
+- [Authentication](Authentication)
 
 ### Commands & Communication
 
-- [G-Code Reference](gcode-reference)
-- [M-Code Reference](mcode-reference)
+- [G-Code Reference](G‐Code-Reference)
+- [M-Code Reference](M-Code-Reference)
 
 ### State & Tracking
 
-- [State Machines](state-machines)
-- [Capability Matrix](capability-matrix)
-- [Error Codes](error-codes)
+- [State Machines](State-Machines)
+- [Capability Matrix](Capability-Matrix)
+- [Error Codes](Error-Codes)
 
 ### Supported Printers
 
