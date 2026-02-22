@@ -260,7 +260,6 @@ Use TCP only when HTTP is insufficient:
 - Direct motion control
 - Homing sequences
 - Manual extrusion
-- Firmware recovery
 
 ## Status Monitoring
 
