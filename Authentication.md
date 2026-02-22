@@ -76,20 +76,10 @@ Invalid credentials return HTTP 200 with error code 3:
 }
 ```
 
-### Security Considerations
-
-The checkCode is a static value stored on the printer. Considerations:
-
-- The code does not change unless manually reset in printer settings
-- Anyone with network access and valid credentials can control the printer
-- Store credentials securely in your application
-- Use network segmentation for additional security in sensitive environments
 
 ## Legacy TCP Authentication
 
 **Applicability:** Adventurer 3, Adventurer 4 Pro, and all series on port 8899
-
-The TCP protocol (port 8899) is **unauthenticated** on the local network.
 
 ### Connection Model
 
@@ -111,20 +101,6 @@ While there is no credential validation, the TCP protocol uses a session model:
 | M602 | Release control session |
 
 Only one control session can be active at a time. If M601 fails with "Control Failed", another client is connected.
-
-### Security Implications
-
-- Any device on the local network can send commands to the printer
-- No password or login handshake is required
-- Physical network security is the only protection
-
-## Cloud Authentication
-
-**Applicability:** All Series (for cloud features)
-
-Cloud integration uses PIN-based pairing and is outside the scope of local LAN API documentation.
-
-**Security Note:** Cloud credentials (account name, registration code) are stored in plaintext JSON on the printer filesystem. Physical access to the printer could compromise cloud account credentials.
 
 ## Quick Reference
 
