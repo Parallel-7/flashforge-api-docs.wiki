@@ -68,7 +68,7 @@ Retrieves comprehensive information about the printer's current status.
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/detail
+POST http://10.0.0.42:8898/detail
 Content-Type: application/json
 
 {
@@ -85,7 +85,7 @@ Content-Type: application/json
   "detail": {
     "autoShutdown": "open",
     "autoShutdownTime": 30,
-    "cameraStreamUrl": "http://192.168.1.123:8080/stream",
+    "cameraStreamUrl": "http://10.0.0.43:8080/stream",
     "chamberFanSpeed": 100,
     "chamberTargetTemp": 0,
     "chamberTemp": 45,
@@ -105,7 +105,7 @@ Content-Type: application/json
     "firmwareVersion": "v3.1.3",
     "flashRegisterCode": "ABCDEFGH",
     "internalFanStatus": "open",
-    "ipAddr": "192.168.1.123",
+    "ipAddr": "10.0.0.43",
     "leftFilamentType": "",
     "leftTargetTemp": 0,
     "leftTemp": 0,
@@ -122,7 +122,7 @@ Content-Type: application/json
     "polarRegisterCode": "IJKLMNOP",
     "printDuration": 1800,
     "printFileName": "Benchy.gcode",
-    "printFileThumbUrl": "http://192.168.1.123:8898/thumb/Benchy.gcode",
+    "printFileThumbUrl": "http://10.0.0.43:8898/thumb/Benchy.gcode",
     "printLayer": 50,
     "printProgress": 0.45,
     "printSpeedAdjust": 100,
@@ -163,7 +163,7 @@ Retrieves the availability status of various controllable printer features.
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/product
+POST http://10.0.0.42:8898/product
 Content-Type: application/json
 
 {
@@ -203,7 +203,7 @@ Sends various control commands to the printer. This endpoint uses a command/args
 
 **Request Format:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -448,7 +448,7 @@ Retrieves a list of the 10 most recently used files stored on the printer.
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/gcodeList
+POST http://10.0.0.42:8898/gcodeList
 Content-Type: application/json
 
 {
@@ -504,7 +504,7 @@ Retrieves a thumbnail image for a file stored on the printer.
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/gcodeThumb
+POST http://10.0.0.42:8898/gcodeThumb
 Content-Type: application/json
 
 {
@@ -533,7 +533,7 @@ Initiates a print job for a file already on the printer's storage.
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/printGcode
+POST http://10.0.0.42:8898/printGcode
 Content-Type: application/json
 
 {
@@ -587,7 +587,7 @@ Uploads a file to the printer and optionally starts printing immediately.
 
 **Request (5M/5M Pro):**
 ```http
-POST http://192.168.1.100:8898/uploadGcode
+POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345

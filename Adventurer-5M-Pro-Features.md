@@ -45,7 +45,7 @@ Start or stop the camera stream via HTTP API.
 
 **Start Stream:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -75,7 +75,7 @@ Content-Type: application/json
 ```json
 {
   "detail": {
-    "cameraStreamUrl": "http://192.168.1.100:8080/stream"
+    "cameraStreamUrl": "http://10.0.0.42:8080/stream"
   }
 }
 ```
@@ -119,7 +119,7 @@ Control both fans via the `circulateCtl_cmd` command.
 
 **Command Format:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -223,7 +223,7 @@ The 5M Pro has factory-installed chamber LEDs.
 
 **Turn On:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -265,7 +265,7 @@ To programmatically determine if a printer is a Pro model:
 ### Method 1: Check /product
 
 ```http
-POST http://192.168.1.100:8898/product
+POST http://10.0.0.42:8898/product
 ```
 
 Look for:

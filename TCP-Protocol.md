@@ -93,10 +93,10 @@ CMD M115 Received.
 Machine Type: Flashforge Adventurer 5M Pro
 Machine Name: Adventurer 5M Pro
 Firmware: v3.1.5
-SN: SNMOMC9900728
+SN: SNXXXXXXX1234
 X: 220 Y: 220 Z: 220
 Tool Count: 1
-Mac Address:88:A9:A7:97:B2:BF
+Mac Address:XX:XX:XX:XX:XX:XX
 ok
 ```
 

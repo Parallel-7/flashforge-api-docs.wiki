@@ -69,7 +69,7 @@ The `/control` endpoint accepts various command payloads.
 ### Example: Pause Print
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -88,7 +88,7 @@ Content-Type: application/json
 ### Example: Set Print Speed
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -136,7 +136,7 @@ See [5M Pro Features](5m-pro-features.md) for Pro-specific documentation.
 ### Using /product Endpoint
 
 ```http
-POST http://192.168.1.100:8898/product
+POST http://10.0.0.42:8898/product
 Content-Type: application/json
 
 {
@@ -146,6 +146,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -161,12 +162,14 @@ Content-Type: application/json
 ```
 
 **Detection Logic:**
+
 - If `internalFanCtrlState` or `externalFanCtrlState` is non-zero: 5M Pro
 - If `lightCtrlState` is 0 but LED control works: Aftermarket LEDs installed
 
 ### Using /detail Endpoint
 
 Check these fields:
+
 - `cameraStreamUrl`: Present on Pro, absent on base 5M
 - `tvoc`: Reports values on Pro, absent on base 5M
 - `name` or `firmwareVersion`: May contain "Pro" identifier (less reliable)
@@ -176,7 +179,7 @@ Check these fields:
 ### Upload File
 
 ```http
-POST http://192.168.1.100:8898/uploadGcode
+POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345
@@ -190,7 +193,7 @@ levelingBeforePrint: true
 ### Print Local File
 
 ```http
-POST http://192.168.1.100:8898/printGcode
+POST http://10.0.0.42:8898/printGcode
 Content-Type: application/json
 
 {
@@ -216,7 +219,7 @@ For operations not available via HTTP, use TCP port 8899:
 ### Example: Home Axes via TCP
 
 ```
-Connect to 192.168.1.100:8899
+Connect to 10.0.0.42:8899
 Send: ~M601
 Send: ~G28
 Send: ~M602
@@ -235,6 +238,7 @@ Close connection
 ### 2. Use HTTP for Status
 
 Poll `/detail` every 1-2 seconds for:
+
 - Print progress
 - Temperatures
 - Machine state
@@ -243,6 +247,7 @@ Poll `/detail` every 1-2 seconds for:
 ### 3. Use HTTP for Control
 
 All standard user actions via `/control`:
+
 - Start/pause/cancel prints
 - Temperature changes
 - LED control
@@ -251,6 +256,7 @@ All standard user actions via `/control`:
 ### 4. Reserve TCP for Advanced
 
 Use TCP only when HTTP is insufficient:
+
 - Direct motion control
 - Homing sequences
 - Manual extrusion
@@ -285,8 +291,6 @@ Use TCP only when HTTP is insufficient:
 | cancel | Job cancelled |
 | completed | Job finished |
 | error | Error state |
-
-**Note:** `completed` is also reported during file prep (unzipping). Check context before treating as truly complete.
 
 ## Aftermarket Upgrades
 

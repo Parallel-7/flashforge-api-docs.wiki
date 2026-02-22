@@ -183,7 +183,7 @@ Do not use M144/M145 for LED control. Use M146 for safe runtime control without 
 ### Connect and Print
 
 ```
-1. Connect to 192.168.1.100:8899
+1. Connect to 10.0.0.42:8899
 2. Send: ~M601
 3. Wait for: Control Success
 4. Send: ~M23 0:/user/model.gcode

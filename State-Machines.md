@@ -36,19 +36,13 @@ Applications should normalize printer status into these high-level states for co
 | Busy | `busy` | BUSY | Non-printing operation |
 | Pause | `pause`, `paused` | PAUSED | Job suspended |
 | Error | `error` | ERROR | Fault condition |
-| Completed | `completed` | BUSY* | Used during startup/unzip |
+| Completed | `completed` | IDLE | Job finished successfully |
 | Canceling | `canceling`, `cancel` | BUSY | Transient state during stop |
 | Heating | `heating` | PRINTING | Pre-print heating phase |
 | Pausing | `pausing` | PRINTING | Transition to paused |
 | Calibration | `calibrate_doing` | BUSY | Calibration in progress |
 
 ### Important Quirks
-
-#### "completed" During Startup
-
-The firmware reports `completed` while **starting** a print (during file unzipping/parsing). This should be treated as **BUSY**, not IDLE.
-
-**Detection:** Check if `printFileName` is set and `printProgress` is 0.
 
 #### "canceling" During Pause
 
@@ -71,6 +65,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -176,13 +171,13 @@ function normalizeState(status: string, isModern: boolean): UnifiedState {
 
   // Modern firmware states
   if (isModern) {
-    if (lowerStatus === 'ready') return 'IDLE';
+    if (lowerStatus === 'ready' || lowerStatus === 'completed') return 'IDLE';
     if (lowerStatus === 'printing' || lowerStatus === 'building' ||
         lowerStatus === 'working' || lowerStatus === 'heating' ||
         lowerStatus === 'pausing') return 'PRINTING';
     if (lowerStatus === 'pause' || lowerStatus === 'paused') return 'PAUSED';
     if (lowerStatus === 'error') return 'ERROR';
-    if (lowerStatus === 'busy' || lowerStatus === 'completed' ||
+    if (lowerStatus === 'busy' ||
         lowerStatus === 'canceling' || lowerStatus === 'cancel' ||
         lowerStatus === 'calibrate_doing') return 'BUSY';
   }
@@ -288,6 +283,7 @@ function updateState(tracker: PrinterStateTracker, newState: UnifiedState) {
 ### Handling Unknown States
 
 If an unrecognized state is encountered:
+
 1. Log the raw state value for debugging
 2. Treat as BUSY (safe default)
 3. Continue polling
@@ -296,6 +292,7 @@ If an unrecognized state is encountered:
 ### Cross-Family Compatibility
 
 When building applications that support multiple printer families:
+
 1. Always normalize to the Unified Client Model
 2. Handle both modern and legacy state sources
 3. Use discovery protocol to identify printer family

@@ -39,7 +39,7 @@ Modern printers use a static shared secret authentication model for the HTTP RES
 Used for most HTTP endpoints (`/detail`, `/control`, `/gcodeList`, etc.).
 
 ```http
-POST http://192.168.1.100:8898/detail
+POST http://10.0.0.42:8898/detail
 Content-Type: application/json
 
 {
@@ -53,7 +53,7 @@ Content-Type: application/json
 Used for the `/uploadGcode` endpoint (multipart/form-data requests).
 
 ```http
-POST http://192.168.1.100:8898/uploadGcode
+POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345
@@ -84,7 +84,7 @@ Invalid credentials return HTTP 200 with error code 3:
 ### Connection Model
 
 ```
-Connect to: 192.168.1.100:8899
+Connect to: 10.0.0.42:8899
 Send: ~M601
 Response: CMD M601 Received.
           Control Success V2.1.
@@ -122,7 +122,7 @@ TCP API:   No authentication (M601 session only)
 
 **Valid Request:**
 ```http
-POST http://192.168.1.100:8898/detail HTTP/1.1
+POST http://10.0.0.42:8898/detail HTTP/1.1
 Content-Type: application/json
 
 {"serialNumber":"SNADVA5MXXXXX","checkCode":"12345"}
@@ -132,7 +132,7 @@ Response: {"code":0,"message":"Success","detail":{...}}
 
 **Invalid Request:**
 ```http
-POST http://192.168.1.100:8898/detail HTTP/1.1
+POST http://10.0.0.42:8898/detail HTTP/1.1
 Content-Type: application/json
 
 {"serialNumber":"SNADVA5MXXXXX","checkCode":"wrong"}

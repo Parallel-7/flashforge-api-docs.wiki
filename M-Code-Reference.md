@@ -54,7 +54,7 @@ ok
 **Modern Printers (5M/AD5X):** The HTTP API provides a way to programmatically clear the stopped state using `stateCtrl_cmd`:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -89,10 +89,10 @@ CMD M115 Received.
 Machine Type: Flashforge Adventurer 5M Pro
 Machine Name: Adventurer 5M Pro
 Firmware: v3.1.5
-SN: SNMOMC9900728
+SN: SNXXXXXXX1234
 X: 220 Y: 220 Z: 220
 Tool Count: 1
-Mac Address:88:A9:A7:97:B2:BF
+Mac Address:XX:XX:XX:XX:XX:XX
 ok
 ```
 

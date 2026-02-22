@@ -24,7 +24,7 @@ The `/detail` endpoint returns comprehensive material station status when `hasMa
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/detail
+POST http://10.0.0.42:8898/detail
 Content-Type: application/json
 
 {
@@ -116,7 +116,7 @@ Sets the material metadata for a specific slot. This information is displayed on
 
 **Request:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -162,7 +162,7 @@ Performs filament loading, unloading, or cancellation operations on IFS slots.
 
 **Load Filament:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -180,7 +180,7 @@ Content-Type: application/json
 
 **Unload Filament:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -198,7 +198,7 @@ Content-Type: application/json
 
 **Cancel Operation:**
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -323,7 +323,7 @@ The printer UI recognizes and displays these hex color codes:
 During IFS operations, poll `/detail` to monitor progress:
 
 ```http
-POST http://192.168.1.100:8898/detail
+POST http://10.0.0.42:8898/detail
 Content-Type: application/json
 
 {
@@ -428,7 +428,7 @@ IFS operations can produce these error codes, reported in the `/detail` response
 Before starting a multi-material print, query the material station:
 
 ```http
-POST http://192.168.1.100:8898/detail
+POST http://10.0.0.42:8898/detail
 Content-Type: application/json
 
 {
@@ -447,7 +447,7 @@ Verify:
 For files on printer storage, use `/gcodeList` to get tool requirements:
 
 ```http
-POST http://192.168.1.100:8898/gcodeList
+POST http://10.0.0.42:8898/gcodeList
 ```
 
 **Response (AD5X Extended):**
@@ -486,7 +486,7 @@ POST http://192.168.1.100:8898/gcodeList
 Set material metadata for each slot:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -530,7 +530,7 @@ Create tool-to-slot mappings based on the G-code file requirements:
 
 **For local files:**
 ```http
-POST http://192.168.1.100:8898/printGcode
+POST http://10.0.0.42:8898/printGcode
 Content-Type: application/json
 
 {
@@ -562,7 +562,7 @@ Content-Type: application/json
 
 **For file uploads:**
 ```http
-POST http://192.168.1.100:8898/uploadGcode
+POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
 serialNumber: SNADVA5XXXXX
 checkCode: 12345
@@ -610,7 +610,7 @@ The AD5X provides manual control commands for maintenance and direct operations.
 Jog axes manually during idle state:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -638,7 +638,7 @@ Content-Type: application/json
 Control the extruder manually for filament changes:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -666,7 +666,7 @@ Content-Type: application/json
 Home all axes manually:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
@@ -685,7 +685,7 @@ Content-Type: application/json
 Clear or manage error states:
 
 ```http
-POST http://192.168.1.100:8898/control
+POST http://10.0.0.42:8898/control
 Content-Type: application/json
 
 {
