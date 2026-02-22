@@ -23,6 +23,7 @@ The IFS manages automatic filament loading, unloading, and switching during mult
 The `/detail` endpoint returns comprehensive material station status when `hasMatlStation` is true.
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/detail
 Content-Type: application/json
@@ -34,6 +35,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -115,6 +117,7 @@ Content-Type: application/json
 Sets the material metadata for a specific slot. This information is displayed on the printer UI and used for print validation.
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/control
 Content-Type: application/json
@@ -134,6 +137,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -150,6 +154,7 @@ Content-Type: application/json
 | rgb | string | Hex color code without # prefix (e.g., "FF0000" for red) |
 
 **Behavior Notes:**
+
 - The firmware accepts arbitrary strings for material type and color without validation
 - The printer UI only displays recognized values properly
 - Configuration persists across power cycles
@@ -161,6 +166,7 @@ Content-Type: application/json
 Performs filament loading, unloading, or cancellation operations on IFS slots.
 
 **Load Filament:**
+
 ```http
 POST http://10.0.0.42:8898/control
 Content-Type: application/json
@@ -179,6 +185,7 @@ Content-Type: application/json
 ```
 
 **Unload Filament:**
+
 ```http
 POST http://10.0.0.42:8898/control
 Content-Type: application/json
@@ -197,6 +204,7 @@ Content-Type: application/json
 ```
 
 **Cancel Operation:**
+
 ```http
 POST http://10.0.0.42:8898/control
 Content-Type: application/json
@@ -215,6 +223,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -238,6 +247,7 @@ Content-Type: application/json
 | 2 (cancel) | Cancels the current IFS operation |
 
 **Operational Notes:**
+
 - Load operations require the target slot to have filament detected (`hasFilament: true`)
 - Unload operations require the extruder to be heated for clean retraction
 - Operations are asynchronous; monitor `stateAction` in `matlStationInfo` for completion
@@ -394,33 +404,6 @@ IFS operations can produce these error codes, reported in the `/detail` response
 }
 ```
 
-### Error Recovery
-
-1. **Feeding Timeout (E0100-E0103):**
-   - Verify filament is properly seated in the slot
-   - Check for tangles on the spool
-   - Retry the load operation
-
-2. **Retracting Timeout (E0104-E0107):**
-   - Ensure extruder is heated for clean retraction
-   - Check for filament breaks or jams
-   - Manually clear the filament path if needed
-
-3. **Feed Failure to Extruder (E0108):**
-   - Check extruder gear engagement
-   - Verify filament length is sufficient
-   - Inspect filament sensor function
-
-4. **Odometer Stall (E0109):**
-   - Check entire filament path for obstructions
-   - Untangle the spool
-   - Clear any debris from the feeder mechanism
-
-5. **IFS Homing Error (E0114):**
-   - Power cycle the printer
-   - Check for physical obstructions in the selector mechanism
-   - May require service if error persists
-
 ## Multi-Material Printing Workflow
 
 ### 1. Query Available Materials
@@ -438,6 +421,7 @@ Content-Type: application/json
 ```
 
 Verify:
+
 - `hasMatlStation` is `true`
 - Required slots have `hasFilament: true`
 - Material types and colors match print requirements
@@ -451,6 +435,7 @@ POST http://10.0.0.42:8898/gcodeList
 ```
 
 **Response (AD5X Extended):**
+
 ```json
 {
   "gcodeListDetail": [
@@ -529,6 +514,7 @@ Create tool-to-slot mappings based on the G-code file requirements:
 ### 5. Start Print with Mappings
 
 **For local files:**
+
 ```http
 POST http://10.0.0.42:8898/printGcode
 Content-Type: application/json
@@ -561,6 +547,7 @@ Content-Type: application/json
 ```
 
 **For file uploads:**
+
 ```http
 POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
@@ -699,33 +686,3 @@ Content-Type: application/json
   }
 }
 ```
-
-## Best Practices
-
-### Slot Configuration
-
-1. Configure slot metadata before loading filament
-2. Use recognized material types for proper UI display
-3. Use palette colors for accurate color representation
-4. Update configuration when changing filament
-
-### Loading/Unloading
-
-1. Heat the extruder before unloading (200-220C for most materials)
-2. Monitor `stateAction` during operations
-3. Implement timeout handling (30-60 seconds typical)
-4. Use cancel action to abort stuck operations
-
-### Multi-Material Printing
-
-1. Verify all required slots have filament loaded
-2. Ensure material mappings match G-code requirements
-3. Test with simple two-color prints before complex models
-4. Monitor the first tool change carefully
-
-### Error Recovery
-
-1. Check `/detail` for specific error codes
-2. Clear physical obstructions before retrying
-3. Power cycle for persistent homing errors
-4. Use `errorCodeCtrl_cmd` to clear error state after resolution

@@ -9,6 +9,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 ### Response Format
 
 **Success:**
+
 ```json
 {
   "code": 0,
@@ -17,6 +18,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 ```
 
 **Error:**
+
 ```json
 {
   "code": <non-zero>,
@@ -46,6 +48,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 #### Code 3 - Unauthorized
 
 **Causes:**
+
 - Invalid `serialNumber`
 - Invalid `checkCode`
 - Check code has been changed on the printer
@@ -55,6 +58,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 #### Code 4 - Not Found
 
 **Causes:**
+
 - Requested file does not exist in `/printGcode`
 - Invalid endpoint path
 
@@ -63,6 +67,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 #### Code 5 - Busy
 
 **Causes:**
+
 - Another operation is in progress
 - Printer is performing internal task
 
@@ -98,66 +103,6 @@ These errors appear in `/detail` responses or blocking dialogs when using the Ma
 | E0109 | Odometer stall | Filament tangle or jam (stall count > 200) |
 | E0114 | IFS homing error | Selector mechanism failure |
 
-### IFS Error Troubleshooting
-
-#### E0100-E0103 (Feeding Timeout)
-
-**Possible Causes:**
-- Filament not properly loaded in slot
-- Filament tangled on spool
-- Path obstruction
-
-**Resolution:**
-1. Check filament is properly seated in slot
-2. Verify spool can rotate freely
-3. Retry load operation
-
-#### E0104-E0107 (Retracting Timeout)
-
-**Possible Causes:**
-- Filament stuck in extruder
-- Path obstruction during retraction
-
-**Resolution:**
-1. Manually clear filament path
-2. Check for filament breaks
-3. Retry unload operation
-
-#### E0108 (Feed Failure to Extruder)
-
-**Possible Causes:**
-- Extruder not accepting filament
-- Filament sensor malfunction
-- Filament too short
-
-**Resolution:**
-1. Check extruder gear state
-2. Verify filament length
-3. Manual intervention may be required
-
-#### E0109 (Odometer Stall)
-
-**Possible Causes:**
-- Severe filament tangle
-- Spool jammed
-- Filament path blocked
-
-**Resolution:**
-1. Check entire filament path
-2. Untangle spool
-3. Clear any obstructions
-
-#### E0114 (IFS Homing Error)
-
-**Possible Causes:**
-- Selector mechanism jammed
-- Sensor malfunction
-
-**Resolution:**
-1. Power cycle printer
-2. Check for physical obstructions
-3. May require service if persistent
-
 ## TCP Protocol Errors
 
 Legacy TCP commands (port 8899) return plain text error messages.
@@ -180,6 +125,7 @@ Legacy TCP commands (port 8899) return plain text error messages.
 | Error: File Is Not Available | File size mismatch during upload (M29) |
 
 **Resolution:**
+
 - "Not enough space": Delete files from printer storage
 - "File Is Not Available": Verify file size matches M28 parameter, retransmit file
 
@@ -224,7 +170,7 @@ The `/detail` endpoint may include error information in the response:
 
 | Error | Strategy |
 |-------|----------|
-| Control Failed | Wait 30 seconds, or power cycle printer |
+| Control Failed | Wait 30 seconds and retry connection |
 | Not enough space | Use HTTP `/gcodeList` to identify and remove files |
 | File Is Not Available | Verify file integrity, retransmit |
 
@@ -249,6 +195,7 @@ The `/detail` endpoint may include error information in the response:
 ### Timeout Handling
 
 For long-running operations:
+
 - Use appropriate timeouts (30-60 seconds for most operations)
 - Implement progress polling for file uploads
 - Handle network disconnections gracefully
@@ -256,6 +203,7 @@ For long-running operations:
 ### IFS-Specific Handling
 
 For AD5X material station operations:
+
 1. Check `matlStationInfo.stateAction` before starting operations
 2. Monitor state during multi-step operations
 3. Implement error recovery workflows
