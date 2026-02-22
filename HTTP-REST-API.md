@@ -634,8 +634,6 @@ The `status` field in `/detail` responses indicates the printer's operational st
 | cancel | Job cancelled |
 | completed | Job finished successfully |
 
-**Important:** The firmware reports `completed` while *starting* a print (during unzipping/parsing). Treat this as BUSY, not IDLE.
-
 ## AD5X Extended Commands
 
 AD5X printers support additional commands for the material station (IFS). See [AD5X Documentation](ad5x/README.md) for details.
