@@ -2,7 +2,7 @@
 
 The AD5X features an Intelligent Filament Station (IFS) that enables multi-color and multi-material printing through a 4-slot material management system. This document is the comprehensive reference for all IFS operations.
 
-For a general AD5X overview, see [AD5X README](README.md).
+For a general AD5X overview, see [AD5X README](AD5X).
 
 ## Overview
 
@@ -590,7 +590,7 @@ materialMappings: W3sidG9vbElkIjowLCJzbG90SWQiOjEsIm1hdGVyaWFsTmFtZSI6IlBMQSIsIn
 
 ## Manual Control Commands
 
-The AD5X provides manual control commands for maintenance and direct operations. These commands are also documented in the [AD5X README](README.md#ad5x-specific-commands).
+The AD5X provides manual control commands for maintenance and direct operations. These commands are also documented in the [AD5X README](AD5X#ad5x-specific-commands).
 
 ### moveCtrl_cmd - Manual Axis Movement
 

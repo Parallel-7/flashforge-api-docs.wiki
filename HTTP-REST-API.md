@@ -13,9 +13,10 @@ The HTTP REST API is the primary control interface for modern FlashForge printer
 
 ## Authentication
 
-All HTTP API endpoints require authentication. See [Authentication](authentication.md) for complete details.
+All HTTP API endpoints require authentication. See [Authentication](Authentication) for complete details.
 
 **JSON Body Authentication (most endpoints):**
+
 ```json
 {
   "serialNumber": "YOUR_SERIAL_NUMBER",
@@ -24,6 +25,7 @@ All HTTP API endpoints require authentication. See [Authentication](authenticati
 ```
 
 **Header Authentication (uploadGcode only):**
+
 ```
 serialNumber: YOUR_SERIAL_NUMBER
 checkCode: YOUR_CHECK_CODE
@@ -34,6 +36,7 @@ checkCode: YOUR_CHECK_CODE
 All responses use a standard JSON envelope:
 
 **Success:**
+
 ```json
 {
   "code": 0,
@@ -42,6 +45,7 @@ All responses use a standard JSON envelope:
 ```
 
 **Error:**
+
 ```json
 {
   "code": <non-zero>,
@@ -67,6 +71,7 @@ Retrieves comprehensive information about the printer's current status.
 **Method:** `POST`
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/detail
 Content-Type: application/json
@@ -78,6 +83,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -162,6 +168,7 @@ Retrieves the availability status of various controllable printer features.
 **Method:** `POST`
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/product
 Content-Type: application/json
@@ -173,6 +180,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -202,6 +210,7 @@ Sends various control commands to the printer. This endpoint uses a command/args
 **Method:** `POST`
 
 **Request Format:**
+
 ```http
 POST http://10.0.0.42:8898/control
 Content-Type: application/json
@@ -219,6 +228,7 @@ Content-Type: application/json
 ```
 
 **Success Response:**
+
 ```json
 {
   "code": 0,
@@ -447,6 +457,7 @@ Retrieves a list of the 10 most recently used files stored on the printer.
 **Method:** `POST`
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/gcodeList
 Content-Type: application/json
@@ -458,6 +469,7 @@ Content-Type: application/json
 ```
 
 **Response (5M/5M Pro):**
+
 ```json
 {
   "code": 0,
@@ -471,6 +483,7 @@ Content-Type: application/json
 ```
 
 **Response (AD5X):**
+
 ```json
 {
   "code": 0,
@@ -503,6 +516,7 @@ Retrieves a thumbnail image for a file stored on the printer.
 **Method:** `POST`
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/gcodeThumb
 Content-Type: application/json
@@ -515,6 +529,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -532,6 +547,7 @@ Initiates a print job for a file already on the printer's storage.
 **Method:** `POST`
 
 **Request:**
+
 ```http
 POST http://10.0.0.42:8898/printGcode
 Content-Type: application/json
@@ -552,6 +568,7 @@ Content-Type: application/json
 | levelingBeforePrint | boolean | Perform auto-leveling before print |
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -586,6 +603,7 @@ Uploads a file to the printer and optionally starts printing immediately.
 | timeLapseVideo | "0" or "1" (AD5X only, firmware dependent) |
 
 **Request (5M/5M Pro):**
+
 ```http
 POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
@@ -608,6 +626,7 @@ Content-Type: application/octet-stream
 ```
 
 **Response:**
+
 ```json
 {
   "code": 0,
@@ -636,7 +655,7 @@ The `status` field in `/detail` responses indicates the printer's operational st
 
 ## AD5X Extended Commands
 
-AD5X printers support additional commands for the material station (IFS). See [AD5X Documentation](ad5x/README.md) for details.
+AD5X printers support additional commands for the material station (IFS). See [AD5X Documentation](AD5X) for details.
 
 | Command | Description |
 |---------|-------------|

@@ -34,7 +34,7 @@ The AD5X is a specialized model in the 5M series equipped with an Intelligent Fi
 
 ## HTTP Endpoints
 
-For complete endpoint documentation, see [HTTP REST API](../http-rest-api.md).
+For complete endpoint documentation, see [HTTP REST API](HTTP-REST-API).
 
 | Endpoint | Description |
 |----------|-------------|
@@ -52,8 +52,8 @@ AD5X extends the 5M command set with material station and manual control command
 
 | Command | Description | Details |
 |---------|-------------|---------|
-| `msConfig_cmd` | Configure slot material metadata | See [IFS Material Station](ifs-material-station.md#slot-configuration-commands) |
-| `ms_cmd` | Load/unload/cancel by slot | See [IFS Material Station](ifs-material-station.md#loadunload-commands) |
+| `msConfig_cmd` | Configure slot material metadata | See [IFS Material Station](AD5X-IFS-Material-Station#slot-configuration-commands) |
+| `ms_cmd` | Load/unload/cancel by slot | See [IFS Material Station](AD5X-IFS-Material-Station#loadunload-commands) |
 
 ### Manual Control Commands
 
@@ -208,8 +208,8 @@ The AD5X features an Intelligent Filament Station (IFS) that enables multi-color
 
 ### IFS Error Codes
 
-IFS-specific error codes (E0100-E0114) indicate feeding, retracting, and homing failures. See [Error Codes](../error-codes.md) for complete error code documentation.
+IFS-specific error codes (E0100-E0114) indicate feeding, retracting, and homing failures. See [Error Codes](Error-Codes) for complete error code documentation.
 
 ## Complete IFS Documentation
 
-For comprehensive IFS documentation including all commands, state monitoring, material and color support, error handling, and multi-material printing workflows, see [IFS Material Station](ifs-material-station.md).
+For comprehensive IFS documentation including all commands, state monitoring, material and color support, error handling, and multi-material printing workflows, see [IFS Material Station](AD5X-IFS-Material-Station).

@@ -27,21 +27,25 @@ This reference covers standard RepRap M-codes and proprietary FlashForge extensi
 Selects a file from printer storage for printing.
 
 **Command Format:**
+
 ```
 ~M23 0:<file_path>
 ```
 
 **Path Formats:**
+
 - `0:/user/<filename>` - User storage path
 - `/data/<filename>` - Data storage path
 
 **Examples:**
+
 ```
 ~M23 0:/user/Benchy.gcode
 ~M23 /data/Model.3mf
 ```
 
 **Response:**
+
 ```
 CMD M23 Received.
 ok
@@ -84,6 +88,7 @@ This dismisses the on-screen dialog and returns the printer to a controllable st
 #### M115 - Get Firmware Info
 
 **Response:**
+
 ```
 CMD M115 Received.
 Machine Type: Flashforge Adventurer 5M Pro
@@ -99,6 +104,7 @@ ok
 #### M105 - Get Temperatures
 
 **Response (Modern Format):**
+
 ```
 CMD M105 Received.
 T0:17.9/0.0 T1:0.0/0.0 B:18.5/0.0
@@ -106,6 +112,7 @@ ok
 ```
 
 **Response (Legacy Format):**
+
 ```
 CMD M105 Received.
 T0:22 /0 B:11/0
@@ -121,6 +128,7 @@ ok
 #### M119 - Endstop Status
 
 **Response:**
+
 ```
 CMD M119 Received.
 Endstop: X-max: 110 Y-max: 110 Z-min: 0
@@ -157,6 +165,7 @@ ok
 | S210 | Set to 210C |
 
 **Examples:**
+
 ```
 ~M104 S210     (Heat to 210C)
 ~M104 S0       (Turn off)
@@ -188,6 +197,7 @@ ok
 | 5M Series | Variable speed S0-255 |
 
 **Examples:**
+
 ```
 ~M106           (Full speed)
 ~M106 S128      (50% speed - 5M only)
@@ -218,6 +228,7 @@ Required before sending most commands.
 **Command:** `~M601`
 
 **Success Response:**
+
 ```
 CMD M601 Received.
 Control Success V2.1.
@@ -225,6 +236,7 @@ ok
 ```
 
 **Failure Response:**
+
 ```
 CMD M601 Received.
 Control Failed.
@@ -239,6 +251,7 @@ Required before disconnecting.
 **Command:** `~M602`
 
 **Response:**
+
 ```
 CMD M602 Received.
 Control Release.
@@ -275,6 +288,7 @@ ok
 **Important:** Data is sent AFTER the `ok` response.
 
 **Response:**
+
 ```
 CMD M661 Received.
 ok
@@ -311,6 +325,7 @@ The file list uses special delimiters and requires custom parsing.
 | F | 0 | Control flag |
 
 **Examples:**
+
 ```
 ~M146 r255 g255 b255 F0    (White, ON)
 ~M146 r255 g0 b0 F0         (Red)
@@ -334,7 +349,7 @@ The file list uses special delimiters and requires custom parsing.
 
 **Note:** For legacy printers (A3/A4) only. Modern printers should use HTTP `/uploadGcode`.
 
-See [TCP Protocol](tcp-protocol.md) for complete M28/M29 documentation.
+See [TCP Protocol](TCP-Protocol) for complete M28/M29 documentation.
 
 ## Stubbed Commands
 

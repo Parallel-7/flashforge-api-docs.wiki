@@ -25,7 +25,7 @@ All HTTP endpoints require authentication:
 }
 ```
 
-See [Authentication](../authentication.md) for complete details.
+See [Authentication](Authentication) for complete details.
 
 ## HTTP API Endpoints
 
@@ -129,7 +129,7 @@ Content-Type: application/json
 | Air Filtration | Yes (internal + external) |
 | TVOC Sensor | Yes |
 
-See [5M Pro Features](5m-pro-features.md) for Pro-specific documentation.
+See [5M Pro Features](Adventurer-5M-Pro-Features) for Pro-specific documentation.
 
 ## Feature Detection
 
