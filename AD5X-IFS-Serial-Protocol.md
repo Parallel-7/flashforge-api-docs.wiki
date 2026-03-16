@@ -202,7 +202,7 @@ Query the TMC stepper motor driver status register from the IFS module. Diagnost
 
 **Response:** `ok DRV_STATUS:<hex_value>`
 
-Only sent when the IFS present flag is true.
+Only sent when the IFS present flag is true. The firmware displays the raw hex value without parsing individual bits.
 
 ### F45 — Query TMC GSTAT
 
@@ -212,7 +212,9 @@ Query the TMC stepper motor general status register (GSTAT). Reports over-temper
 
 **Response:** `ok GSTAT:<hex_value>`
 
-Only sent when the IFS present flag is true.
+Only sent when the IFS present flag is true. The firmware displays the raw hex value without parsing individual bits.
+
+**Note on TMC registers:** DRV_STATUS and GSTAT are standard Trinamic TMC stepper driver registers (likely TMC2209 or similar). The IFS firmware returns the raw register values — refer to the [TMC2209 datasheet](https://www.trinamic.com/products/integrated-circuits/details/tmc2209-la/) for bit-level definitions of these registers.
 
 ## Command Summary
 
