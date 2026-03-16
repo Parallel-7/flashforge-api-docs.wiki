@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Intelligent Filament Station (IFS) on the AD5X communicates with the main printer controller via a dedicated UART serial connection. This document details the hardware interface and complete command protocol discovered through reverse engineering the `firmwareExe` binary (firmware v1.2.1).
+The Intelligent Filament Station (IFS) on the AD5X communicates with the main printer controller via a dedicated UART serial connection. This document details the hardware interface and complete command protocol documented through firmware analysis and testing (firmware v1.2.1).
 
 ## Hardware Interface
 

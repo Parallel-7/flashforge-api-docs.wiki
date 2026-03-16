@@ -181,6 +181,6 @@ See [State Machines](State-Machines) for the unified state model across all prin
 
 ## HTTP API Clarification
 
-Despite the presence of `libmicrohttpd` in the Adventurer 4 firmware, **no HTTP API is exposed on port 8898**. The library exists in the system libraries directory but is not linked into the main printer binary (`adventurer4-arm`). The TCP protocol on port 8899 is the only control interface available.
+Despite the presence of `libmicrohttpd` in the Adventurer 4 firmware, **no HTTP API is exposed on port 8898**. The library exists in the system libraries but is not used by the printer application. The TCP protocol on port 8899 is the only control interface available.
 
-This is confirmed by binary analysis of both Pro and Lite firmware: neither has HTTP endpoint handlers in the main application.
+This has been confirmed through testing on both Pro and Lite models.
