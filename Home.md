@@ -19,7 +19,8 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 * **[Adventurer 5M Pro Features](Adventurer-5M-Pro-Features)**: Additional commands and state fields unique to the Pro model (e.g., camera control, air filtration, TVOC sensors).
 * **[AD5X Integration](AD5X)**: Details regarding the Adventurer 5X model and its extended API commands.
 * **[AD5X IFS Material Station](AD5X-IFS-Material-Station)**: Complete integration guide for the Intelligent Filament Station, outlining multi-material command structures and state monitoring.
-* **[Adventurer 3 Legacy](Adventurer-3-Series)**: Legacy protocol and communication references. *(If applicable based on sidebar)*
+* **[Adventurer 3 Series](Adventurer-3-Series)**: Legacy TCP-only protocol and communication references.
+* **[Adventurer 4 Series](Adventurer-4-Series)**: TCP-only protocol reference for the A4 Pro and A4 Lite.
 
 ### Command References
 
@@ -29,7 +30,16 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 ### State & Error Management
 
 * **[State Machines](State-Machines)**: Detailed breakdowns of the internal state machine (Printer Status, Print Status, Error Status) indicating how the printer transitions between operations.
+* **[Capability Matrix](Capability-Matrix)**: Feature and command support matrix across all printer families.
 * **[Error Codes](Error-Codes)**: Exhaustive lists of HTTP API errors, TCP communication errors, and IFS failure states, coupled with standard software recovery strategies.
+
+### Advanced / Hardware
+
+* **[AD5X Root Access](AD5X-Root-Access)**: Root SSH and ADB access via USB firmware update mechanism.
+* **[AD5X Maintenance Console](AD5X-Maintenance-Console)**: Hidden touchscreen maintenance UI with debug, calibration, and test functions.
+* **[5M Maintenance Console](Adventurer-5M-Maintenance-Console)**: Hidden maintenance UI for 5M/5M Pro series.
+* **[AD5X IFS Serial Protocol](AD5X-IFS-Serial-Protocol)**: Raw UART protocol for the Intelligent Filament Station.
+* **[AD5X Platform Notes](AD5X-Platform-Notes)**: Hardware, SoC, kernel modules, and filesystem analysis.
 
 ## Getting Started
 

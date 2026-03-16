@@ -7,7 +7,7 @@ FlashForge printers use different authentication models depending on the printer
 | Printer Series | HTTP API (8898) | TCP API (8899) |
 |----------------|-----------------|----------------|
 | Adventurer 3 Series | N/A | None |
-| Adventurer 4 Pro | N/A | None |
+| Adventurer 4 Series | N/A | None |
 | Adventurer 5M | CheckCode | None |
 | Adventurer 5M Pro | CheckCode | None |
 | AD5X | CheckCode | None |

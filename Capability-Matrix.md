@@ -9,11 +9,11 @@ This document maps API support across FlashForge printer families, showing which
 | Adventurer 5M / 5M Pro | 3.2.7 | HTTP 8898 + TCP 8899 | CheckCode |
 | AD5X | 1.1.7, 1.2.1 | HTTP 8898 + TCP 8899 + IFS | CheckCode |
 | Adventurer 3 Series | 2023 lineage | TCP 8899 | None |
-| Adventurer 4 Pro | 1.2.1-3.22 | TCP 8899 | None |
+| Adventurer 4 Series | Pro: 1.2.1, Lite: 2.0.5 | TCP 8899 | None |
 
 ## API Protocol Support
 
-| Feature | A3 Series | A4 Pro | 5M | 5M Pro | AD5X |
+| Feature | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
 |---------|-----------|--------|-----|--------|------|
 | HTTP REST API (8898) | No | No | Yes | Yes | Yes |
 | TCP Protocol (8899) | Yes | Yes | Yes | Yes | Yes |
@@ -23,7 +23,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## HTTP API Endpoints
 
-| Endpoint | A3 Series | A4 Pro | 5M | 5M Pro | AD5X |
+| Endpoint | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
 |----------|-----------|--------|-----|--------|------|
 | `/detail` | - | - | Yes | Yes | Yes |
 | `/product` | - | - | Yes | Yes | Yes |
@@ -36,7 +36,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## HTTP Control Commands
 
-| Command | A3 Series | A4 Pro | 5M | 5M Pro | AD5X |
+| Command | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
 |---------|-----------|--------|-----|--------|------|
 | `lightControl_cmd` | - | - | Yes* | Yes | Yes* |
 | `jobCtl_cmd` | - | - | Yes | Yes | Yes |
@@ -66,14 +66,14 @@ This document maps API support across FlashForge printer families, showing which
 
 ### Session Control
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M601 (Connect) | Yes | Yes | Yes | Yes |
 | M602 (Disconnect) | Yes | Yes | Yes | Yes |
 
 ### Information Queries
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M115 (Printer Info) | Yes | Yes | Yes | Yes |
 | M27 (Print Status) | Yes | Yes | Yes | Yes |
@@ -85,7 +85,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ### Job Control
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M23 (Start Print) | Yes | Yes | Yes | Yes |
 | M24 (Resume) | Yes | Yes | Yes | Yes |
@@ -94,7 +94,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ### Motion
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | G1 (Linear Move) | Yes | Yes | Yes | Yes |
 | G28 (Home) | Yes | Yes | Yes | Yes |
@@ -104,21 +104,21 @@ This document maps API support across FlashForge printer families, showing which
 
 ### Temperature
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M104 (Nozzle Temp) | Yes | Yes | Yes | Yes |
 | M140 (Bed Temp) | Yes | Yes | Yes | Yes |
 
 ### Fan Control
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M106 (Fan On) | On/Off | On/Off | Variable | Variable |
 | M107 (Fan Off) | Yes | Yes | Yes | Yes |
 
 ### LED Control
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M146 (RGB) | Yes | Yes | Yes | Yes |
 | M144/145 (On/Off) | Yes* | Yes* | Yes* | Yes* |
@@ -127,13 +127,13 @@ This document maps API support across FlashForge printer families, showing which
 
 ### Safety
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M112 (Emergency Stop) | Yes | Yes | Yes | Yes |
 
 ### File Upload
 
-| Command | A3 Series | A4 Pro | 5M Series | AD5X |
+| Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M28 (Start Upload) | Yes | Yes | Yes* | Yes* |
 | M29 (End Upload) | Yes | Yes | Yes* | Yes* |
@@ -142,7 +142,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## Hardware Features
 
-| Feature | A3 Series | A4 Pro | 5M | 5M Pro | AD5X |
+| Feature | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
 |---------|-----------|--------|-----|--------|------|
 | Built-in Camera | Optional | Optional | No | Yes | No |
 | Camera Port (8080) | Yes | Yes | No | Yes | No |
@@ -155,7 +155,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## Discovery Protocol
 
-| Feature | A3 Series | A4 Pro | 5M Series | AD5X |
+| Feature | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | Modern Discovery (276+ bytes) | No | No | Yes | Yes |
 | Legacy Discovery (140 bytes) | Yes | Yes | Yes | Yes |
@@ -191,7 +191,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## State Reporting
 
-| Feature | A3 Series | A4 Pro | 5M Series | AD5X |
+| Feature | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | HTTP `/detail` status | No | No | Yes | Yes |
 | TCP M27 status | Yes | Yes | Yes | Yes |

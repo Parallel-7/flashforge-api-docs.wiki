@@ -21,6 +21,21 @@ The Adventurer 3 series represents FlashForge's legacy printer lineup, using a T
 | Camera | HTTP MJPEG on port 8080 |
 | Discovery | Legacy UDP protocol |
 
+## Variants
+
+The Adventurer 3 series includes four models sharing an identical TCP protocol (37 commands):
+
+| Feature | AD3 | AD3 Lite | AD3 Pro2 | AD3C |
+|---------|-----|----------|----------|------|
+| Architecture | MIPS:LE:32 | MIPS:LE:32 | ARM:LE:32:v8 | MIPS:LE:32 |
+| Build Volume | 150×150×150 mm | 150×150×150 mm | 150×150×150 mm | 150×150×150 mm |
+| Camera | Optional accessory | No | Built-in (port 8080) | No |
+| Cloud | Dual (Polar + FlashForge) | Dual (Polar + FlashForge) | Dual (Polar + FlashForge) | Dual (Polar + FlashForge) |
+| TCP Commands | 37 | 37 | 37 | 37 |
+| Discovery | UDP multicast 225.0.0.9 | UDP multicast 225.0.0.9 | UDP multicast 225.0.0.9 | UDP multicast 225.0.0.9 |
+
+**Key finding:** All AD3 variants use identical network protocols. A single TCP client implementation works for all models.
+
 ## Firmware Coverage
 
 - Primary target: 2023-era firmware (`finder-rush-mips` / `ffstartup-mipsle` lineage)

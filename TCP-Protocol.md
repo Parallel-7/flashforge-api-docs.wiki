@@ -472,3 +472,8 @@ After receiving `ok`, send the raw binary file content:
 **Behavior:**
 - If bytes match expected size: Saves file, returns `ack: "ok"`
 - If mismatch: Deletes temp file, returns `Error: File Is Not Available`
+
+### Implementation Notes
+
+- **Path validation:** The firmware validates the M28 path argument against the pattern `^\s*(\d+)\s+(0:/user/([^\n]+))`. Paths not matching this regex are rejected.
+- **Timeout behavior:** The upload timeout resets on every chunk received. There is no fixed overall timeout for the entire transfer, only an inactivity timeout between chunks.

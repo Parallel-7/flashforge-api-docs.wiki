@@ -163,37 +163,6 @@ ok
 
 Parse the last line of the response for the state string.
 
-## Unified State Detection Algorithm
-
-```typescript
-function normalizeState(status: string, isModern: boolean): UnifiedState {
-  const lowerStatus = status.toLowerCase();
-
-  // Modern firmware states
-  if (isModern) {
-    if (lowerStatus === 'ready' || lowerStatus === 'completed') return 'IDLE';
-    if (lowerStatus === 'printing' || lowerStatus === 'building' ||
-        lowerStatus === 'working' || lowerStatus === 'heating' ||
-        lowerStatus === 'pausing') return 'PRINTING';
-    if (lowerStatus === 'pause' || lowerStatus === 'paused') return 'PAUSED';
-    if (lowerStatus === 'error') return 'ERROR';
-    if (lowerStatus === 'busy' ||
-        lowerStatus === 'canceling' || lowerStatus === 'cancel' ||
-        lowerStatus === 'calibrate_doing') return 'BUSY';
-  }
-
-  // Legacy firmware states
-  if (lowerStatus === 'idle' || lowerStatus === 'ready') return 'IDLE';
-  if (lowerStatus === 'printing' || lowerStatus.startsWith('building')) return 'PRINTING';
-  if (lowerStatus === 'paused') return 'PAUSED';
-  if (lowerStatus === 'error') return 'ERROR';
-  if (lowerStatus === 'busy') return 'BUSY';
-
-  // Unknown state - treat as busy for safety
-  return 'BUSY';
-}
-```
-
 ## State Machine Diagrams
 
 ### Normal Print Flow
@@ -260,25 +229,7 @@ function normalizeState(status: string, isModern: boolean): UnifiedState {
 
 ### State Change Detection
 
-Track previous state to detect transitions:
-
-```typescript
-interface PrinterStateTracker {
-  previousState: UnifiedState;
-  currentState: UnifiedState;
-  stateChangedAt: Date;
-  onStateChange: (old: UnifiedState, new: UnifiedState) => void;
-}
-
-function updateState(tracker: PrinterStateTracker, newState: UnifiedState) {
-  if (tracker.previousState !== newState) {
-    tracker.onStateChange(tracker.previousState, newState);
-    tracker.previousState = newState;
-    tracker.stateChangedAt = new Date();
-  }
-  tracker.currentState = newState;
-}
-```
+Track the previous state to detect transitions. When the state changes, fire an event handler and record the timestamp.
 
 ### Handling Unknown States
 
