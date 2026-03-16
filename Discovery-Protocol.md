@@ -6,7 +6,7 @@ FlashForge printers use UDP-based discovery protocols to announce their presence
 
 | Family | Protocol Type | Ports | Packet Size | Key Identifier |
 |--------|---------------|-------|-------------|----------------|
-| Modern (5M / 5M Pro / AD5X) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276+ bytes | Serial Number (Offset 0x92) |
+| Modern (5M / 5M Pro / AD5X) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276 bytes | Serial Number (Offset 0x92) |
 | Legacy (A3 / A4 Pro) | UDP Multicast | 8899 | 140 bytes | Machine Name (Offset 0x00) |
 
 **Multicast Group:** `225.0.0.9`
@@ -24,23 +24,26 @@ Modern printers listen on both multicast and broadcast addresses:
 
 **Probe:** Send any UDP packet (payload ignored) to either address.
 
-**Response:** Fixed-size binary packet (minimum 276 bytes).
+**Response:** Fixed-size binary packet (276 bytes).
 
 ### Packet Structure
 
-Total Size: **276 bytes minimum** (Big Endian)
+Total Size: **276 bytes (0x114)** (Big Endian)
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| 0x00 | 132 | char[] | Machine Name (null-terminated) |
+| 0x00 | 128 | char[] | Machine Name (null-terminated) |
+| 0x80 | 4 | bytes | Padding (zeroed) |
 | 0x84 | 2 | uint16 | Command Port (TCP) - typically 8899 |
 | 0x86 | 2 | uint16 | VID - typically 0x2B71 |
 | 0x88 | 2 | uint16 | PID - 0x0024 or 0x0026 |
-| 0x8A | 2 | uint16 | Reserved |
+| 0x8A | 2 | uint16 | Status Code (0=Ready, 1=Busy, 2=Error) |
 | 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02) |
 | 0x8E | 2 | uint16 | HTTP/Event Port - typically 8898 |
-| 0x90 | 2 | uint16 | Status (0=Ready, 1=Busy, 2=Error) |
-| 0x92 | 130 | char[] | Serial Number (null-terminated) |
+| 0x90 | 1 | uint8 | LAN Mode flag (0=cloud, 1=LAN-only) |
+| 0x91 | 1 | uint8 | Reserved |
+| 0x92 | 128 | char[] | Serial Number (null-terminated) |
+| 0x112 | 2 | bytes | Padding (zeroed) |
 
 ### Detection Logic
 
@@ -67,11 +70,11 @@ Total Size: **140 bytes** (Big Endian)
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
 | 0x00 | 128 | char[] | Machine Name (null-terminated) |
-| 0x80 | 2 | uint16 | Status Code |
-| 0x82 | 2 | uint16 | TCP Port - typically 8899 |
-| 0x84 | 2 | uint16 | Secondary Port - often 8 |
-| 0x86 | 2 | uint16 | HTTP Port (Camera) - 19000 or 8080 |
-| 0x88 | 4 | bytes | Unknown/Padding |
+| 0x80 | 4 | bytes | Padding (zeroed) |
+| 0x84 | 2 | uint16 | Command Port (TCP) - typically 8899 |
+| 0x86 | 2 | uint16 | Vendor ID - typically 0x2B71 |
+| 0x88 | 2 | uint16 | Product ID - e.g., 0x001D |
+| 0x8A | 2 | uint16 | Status Code (0=Ready) |
 
 ### Detection Logic
 
@@ -118,15 +121,16 @@ For legacy printers, initiate a TCP connection to retrieve the serial number.
 
 ## Discovery Response Summary
 
-| Field | Modern (276+ bytes) | Legacy (140 bytes) |
+| Field | Modern (276 bytes) | Legacy (140 bytes) |
 |-------|---------------------|-------------------|
-| Machine Name | Yes (offset 0x00) | Yes (offset 0x00) |
-| Serial Number | Yes (offset 0x92) | No (requires TCP) |
-| TCP Port | Yes (offset 0x84) | Yes (offset 0x82) |
-| HTTP Port | Yes (offset 0x8E) | Camera only (offset 0x86) |
-| Status | Yes (offset 0x90) | Yes (offset 0x80) |
-| VID/PID | Yes (offsets 0x86, 0x88) | No |
+| Machine Name | Yes (offset 0x00, 128B + 4B pad) | Yes (offset 0x00, 128B + 4B pad) |
+| Serial Number | Yes (offset 0x92, 128B + 2B pad) | No (requires TCP) |
+| Command Port | Yes (offset 0x84) | Yes (offset 0x84) |
+| HTTP/Event Port | Yes (offset 0x8E) | No |
+| Status Code | Yes (offset 0x8A) | Yes (offset 0x8A) |
+| VID/PID | Yes (offsets 0x86, 0x88) | Yes (offsets 0x86, 0x88) |
 | Product Type | Yes (offset 0x8C) | No |
+| LAN Mode | Yes (offset 0x90, 1 byte) | No |
 
 ## Troubleshooting
 
