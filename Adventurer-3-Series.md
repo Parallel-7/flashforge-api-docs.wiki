@@ -49,7 +49,7 @@ All control is via TCP port 8899 using text-based G/M codes prefixed with `~`.
 
 ```
 1. Connect TCP to port 8899
-2. Send: ~M601
+2. Send: ~M601 S1
 3. Wait for: Control Success
 4. Send commands as needed
 5. Send: ~M602
@@ -62,7 +62,7 @@ All control is via TCP port 8899 using text-based G/M codes prefixed with `~`.
 
 | Command | Description |
 |---------|-------------|
-| `~M601` | Request control session |
+| `~M601 S1` | Request control session |
 | `~M602` | Release control session |
 
 ### Information Queries
@@ -199,7 +199,7 @@ Do not use M144/M145 for LED control. Use M146 for safe runtime control without 
 
 ```
 1. Connect to 10.0.0.42:8899
-2. Send: ~M601
+2. Send: ~M601 S1
 3. Wait for: Control Success
 4. Send: ~M23 0:/user/model.gcode
 5. Poll: ~M27 (every 2 seconds for progress)

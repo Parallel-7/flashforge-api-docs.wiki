@@ -218,14 +218,14 @@ ok
 
 | Code | Function | Description |
 |------|----------|-------------|
-| M601 | Connect WiFi | Legacy session initialization |
-| M602 | Disconnect WiFi | Legacy session termination |
+| M601 S1 | Request Control | Acquire control session (required before most commands) |
+| M602 | Release Control | Release control session (required before disconnect) |
 
 #### M601 - Request Control
 
 Required before sending most commands.
 
-**Command:** `~M601`
+**Command:** `~M601 S1`
 
 **Success Response:**
 
@@ -242,7 +242,7 @@ CMD M601 Received.
 Control Failed.
 ```
 
-Failure indicates another client is connected or previous session was not properly closed.
+Failure indicates another client is connected or a previous `M601 S1` session was not properly closed.
 
 #### M602 - Release Control
 

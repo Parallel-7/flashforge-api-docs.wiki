@@ -85,7 +85,7 @@ Invalid credentials return HTTP 200 with error code 3:
 
 ```
 Connect to: 10.0.0.42:8899
-Send: ~M601
+Send: ~M601 S1
 Response: CMD M601 Received.
           Control Success V2.1.
           ok
@@ -97,10 +97,10 @@ While there is no credential validation, the TCP protocol uses a session model:
 
 | Command | Purpose |
 |---------|---------|
-| M601 | Request control session |
+| M601 S1 | Request control session |
 | M602 | Release control session |
 
-Only one control session can be active at a time. If M601 fails with "Control Failed", another client is connected.
+Only one control session can be active at a time. If `M601 S1` fails with "Control Failed", another client is connected.
 
 ## Quick Reference
 
@@ -108,14 +108,14 @@ Only one control session can be active at a time. If M601 fails with "Control Fa
 
 ```
 HTTP API:  serialNumber + checkCode required
-TCP API:   No authentication (M601 session only)
+TCP API:   No authentication (M601 S1 session only)
 ```
 
 ### Legacy Printers (A3, A4 Pro)
 
 ```
 HTTP API:  Not available
-TCP API:   No authentication (M601 session only)
+TCP API:   No authentication (M601 S1 session only)
 ```
 
 ### Example: Testing Authentication

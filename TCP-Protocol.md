@@ -16,7 +16,7 @@ The FlashForge TCP protocol is the primary control interface for legacy printers
 
 1. **Establish Connection:** Connect to the printer's TCP socket on port 8899.
 
-2. **Request Control (M601):** Send the `M601` command to request control of the printer.
+2. **Request Control (M601):** Send the `M601 S1` command to request control of the printer.
 
    **Successful Response:**
    ```
@@ -422,7 +422,7 @@ Immediately halts all printer activity.
 
 Requests control of the printer. Required before sending most commands.
 
-**Command:** `~M601`
+**Command:** `~M601 S1`
 
 #### M602 - Release Control
 

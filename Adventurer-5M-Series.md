@@ -220,7 +220,7 @@ For operations not available via HTTP, use TCP port 8899:
 
 ```
 Connect to 10.0.0.42:8899
-Send: ~M601
+Send: ~M601 S1
 Send: ~G28
 Send: ~M602
 Close connection

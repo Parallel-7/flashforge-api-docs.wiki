@@ -102,7 +102,7 @@ All 33 commands supported by both the Pro and Lite:
 
 | Command | Description |
 |---------|-------------|
-| M601 | Request control session |
+| M601 S1 | Request control session |
 | M602 | Release control session |
 | M610 | Rename printer (triggers network restart) |
 
