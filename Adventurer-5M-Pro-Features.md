@@ -128,8 +128,8 @@ Content-Type: application/json
   "payload": {
     "cmd": "circulateCtl_cmd",
     "args": {
-      "internal": "on",
-      "external": "off"
+      "internal": "open",
+      "external": "close"
     }
   }
 }
@@ -137,16 +137,16 @@ Content-Type: application/json
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| internal | "on", "off" | Internal circulation fan |
-| external | "on", "off" | External exhaust fan |
+| internal | "open", "close" | Internal circulation fan |
+| external | "open", "close" | External exhaust fan |
 
 ### Use Cases
 
 **Internal Circulation (Filtration):**
 ```json
 {
-  "internal": "on",
-  "external": "off"
+  "internal": "open",
+  "external": "close"
 }
 ```
 Use for filtering VOCs and particles while printing materials like ABS.
@@ -154,8 +154,8 @@ Use for filtering VOCs and particles while printing materials like ABS.
 **External Exhaust (Ventilation):**
 ```json
 {
-  "internal": "off",
-  "external": "on"
+  "internal": "close",
+  "external": "open"
 }
 ```
 Use for venting fumes outside the enclosure.
@@ -163,8 +163,8 @@ Use for venting fumes outside the enclosure.
 **Both Fans:**
 ```json
 {
-  "internal": "on",
-  "external": "on"
+  "internal": "open",
+  "external": "open"
 }
 ```
 Maximum air exchange for rapid clearing.
@@ -172,8 +172,8 @@ Maximum air exchange for rapid clearing.
 **Fans Off:**
 ```json
 {
-  "internal": "off",
-  "external": "off"
+  "internal": "close",
+  "external": "close"
 }
 ```
 
@@ -314,9 +314,9 @@ Machine Type: Flashforge Adventurer 5M Pro
 
 | Operation | Method |
 |-----------|--------|
-| Internal fan on | `circulateCtl_cmd` with internal "on" |
-| External fan on | `circulateCtl_cmd` with external "on" |
-| Both off | `circulateCtl_cmd` with both "off" |
+| Internal fan on | `circulateCtl_cmd` with internal "open" |
+| External fan on | `circulateCtl_cmd` with external "open" |
+| Both off | `circulateCtl_cmd` with both "close" |
 
 ### LED
 

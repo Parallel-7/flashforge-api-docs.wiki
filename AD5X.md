@@ -157,7 +157,7 @@ Do NOT include other fields with 0 values.
 
 | Field | TCP Command | Range |
 |-------|-------------|-------|
-| speed | M220 S<val> | 50-150 |
+| speed | M220 S<val> | 50–500 (50–150 for 5M/Pro, up to 500 for AD5X) |
 | zAxisCompensation | SET_GCODE_OFFSET Z=<val> MOVE=1 | -5.0 to +5.0 |
 
 ## Intelligent Filament Station (IFS)

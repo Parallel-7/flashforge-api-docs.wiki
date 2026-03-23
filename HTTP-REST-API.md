@@ -149,7 +149,7 @@ Content-Type: application/json
 | Field | Type | Description |
 |-------|------|-------------|
 | status | string | Current printer state (see Machine States below) |
-| printProgress | float | Print progress ratio (0.0 - 1.0) |
+| printProgress | float | Print progress ratio (0.0 - 1.0). **Note: This value is a ratio (0.0–1.0), not a percentage. Multiply by 100 to get a percentage.** |
 | printLayer | int | Current print layer |
 | targetPrintLayer | int | Total layers in print |
 | platTemp | float | Current bed temperature (C) |
@@ -302,7 +302,7 @@ Adjusts various printer settings during an active print.
 
 | Argument | Range | Description |
 |----------|-------|-------------|
-| speed | 50-150 | Print speed percentage |
+| speed | 50–500 | Print speed percentage (50–150 for 5M/Pro, up to 500 for AD5X) |
 | zAxisCompensation | -5.0 to +5.0 | Z-axis offset (mm) |
 | chamberFan | 0-255 | Chamber fan speed (0=off) |
 | coolingFan | 0-255 | Cooling fan speed (0=off) |
@@ -320,8 +320,8 @@ Controls the printer's internal and external air circulation/filtration fans.
   "payload": {
     "cmd": "circulateCtl_cmd",
     "args": {
-      "internal": "on",
-      "external": "off"
+      "internal": "open",
+      "external": "close"
     }
   }
 }
@@ -329,8 +329,8 @@ Controls the printer's internal and external air circulation/filtration fans.
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| internal | "on", "off" | Internal circulation fan |
-| external | "on", "off" | External exhaust fan |
+| internal | "open", "close" | Internal circulation fan |
+| external | "open", "close" | External exhaust fan |
 
 **Availability:** 5M Pro only (internal/external fan hardware required).
 
