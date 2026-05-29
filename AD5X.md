@@ -99,7 +99,7 @@ Control the extruder manually.
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| axis | string | Axis identifier (value is ignored by firmware) |
+| axis | string | Accepted but discarded; `extrudeCtrl_cmd` always drives the extruder (E) axis. Confirmed by tracing the firmware: the slot forwards only `delta` to `Settings::moveEAxis(float)`. |
 | delta | float | Filament length in mm (positive = extrude, negative = retract) |
 
 ### homingCtrl_cmd
@@ -114,16 +114,22 @@ Home all axes.
 
 ### errorCodeCtrl_cmd
 
-Clear error states.
+Clears an active error. The firmware reads **both** `action` and `errorCode`. The error is only cleared when `action` is exactly `"clearErrorCode"` **and** `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the error dialog is closed and the error code is reset; otherwise the command is a no-op.
 
 ```json
 {
   "cmd": "errorCodeCtrl_cmd",
   "args": {
-    "action": "clear"
+    "action": "clearErrorCode",
+    "errorCode": "E0048"
   }
 }
 ```
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| action | string | Must be exactly `"clearErrorCode"`; any other value is ignored |
+| errorCode | string | Must match the printer's current active error code (read it from `/detail` `errorCode`). The error is only cleared on an exact match |
 
 ## printerCtl_cmd Behavior
 

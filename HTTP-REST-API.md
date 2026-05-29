@@ -450,6 +450,58 @@ Configures automatic shutdown timing.
 | automaticShutdown | "open", "close" | Enable or disable auto-shutdown |
 | shutdownAfterTime | int | Minutes before shutdown after print completes |
 
+#### calibration_cmd - Calibration Control
+
+Triggers a pre-print calibration sequence (automatic bed leveling and/or input-shaper vibration compensation). Each option is an independent toggle.
+
+```json
+{
+  "serialNumber": "SNADVA5MXXXXX",
+  "checkCode": "12345",
+  "payload": {
+    "cmd": "calibration_cmd",
+    "args": {
+      "levelingDetection": "open",
+      "vibrationCompensation": "open"
+    }
+  }
+}
+```
+
+| Argument | Values | Description |
+|----------|--------|-------------|
+| levelingDetection | "open", "close" | Enable automatic bed-leveling detection before the print |
+| vibrationCompensation | "open", "close" | Enable input-shaper vibration compensation calibration |
+
+**Note:** Only the exact string `"open"` enables a step; the firmware treats any other value (e.g. `"close"`) as disabled. Both fields are required. The command is silently ignored while a print is in progress.
+
+**Availability:** 5M, 5M Pro, AD5X.
+
+#### userProfile_cmd - User Profile
+
+Sets the local user profile displayed on the printer (profile name and avatar). The firmware forwards both values as raw strings.
+
+```json
+{
+  "serialNumber": "SNADVA5MXXXXX",
+  "checkCode": "12345",
+  "payload": {
+    "cmd": "userProfile_cmd",
+    "args": {
+      "name": "Workshop",
+      "avatar": "avatar_03"
+    }
+  }
+}
+```
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| name | string | Display/profile name |
+| avatar | string | Avatar identifier (raw string; the exact catalog of valid IDs is not yet confirmed) |
+
+**Availability:** 5M, 5M Pro, AD5X (present in the firmware control dispatch and the OpenAPI specs).
+
 ### /gcodeList - Get Recent Files
 
 Retrieves a list of the 10 most recently used files stored on the printer.

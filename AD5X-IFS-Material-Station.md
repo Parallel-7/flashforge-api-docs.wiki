@@ -50,25 +50,25 @@ Content-Type: application/json
       "stateStep": 0,
       "slotInfos": [
         {
-          "slotId": 0,
+          "slotId": 1,
           "hasFilament": true,
           "materialName": "PLA",
           "materialColor": "#FFFFFF"
         },
         {
-          "slotId": 1,
+          "slotId": 2,
           "hasFilament": true,
           "materialName": "PLA",
           "materialColor": "#FF0000"
         },
         {
-          "slotId": 2,
+          "slotId": 3,
           "hasFilament": false,
           "materialName": "",
           "materialColor": ""
         },
         {
-          "slotId": 3,
+          "slotId": 4,
           "hasFilament": false,
           "materialName": "",
           "materialColor": ""
@@ -85,7 +85,7 @@ Content-Type: application/json
 |-------|------|-------------|
 | currentLoadSlot | int | Slot currently being loaded (0 if none active) |
 | currentSlot | int | Slot currently active/printing (1-4, or 0 if none) |
-| slotCnt | int | Total number of slots (typically 4) |
+| slotCnt | int | Total number of slots (always 4 on AD5X; hardcoded in firmware) |
 | stateAction | int | Current action state code (see State Action Codes) |
 | stateStep | int | Current step within the action sequence |
 | slotInfos | array | Array of SlotInfo objects for each slot |
@@ -94,14 +94,16 @@ Content-Type: application/json
 
 | Field | Type | Description |
 |-------|------|-------------|
-| slotId | int | Physical slot ID (0-3 in backend, displayed as 1-4 in UI) |
+| slotId | int | Slot ID, **1-based (1-4)** — matches the `slot` argument of `msConfig_cmd`/`ms_cmd`. Confirmed in firmware (`getSlotInfos` emits `index + 1`) and in both clients (ff-5mp-api-ts, FlashForgeUI-Electron). **Note:** `toolId` in AD5X material mappings is 0-based (0-3); don't confuse the two. |
 | hasFilament | bool | Whether filament is detected in the slot |
 | materialName | string | Material type (e.g., "PLA", "PETG", "TPU") |
 | materialColor | string | Hex color code (e.g., "#FFFFFF", "#FF0000") |
 
 ### State Action Codes
 
-| Code | Description |
+> **Note:** These code-to-meaning mappings are **inferred**, not yet firmware-verified. In `printerInfoTojson`, `stateAction`/`stateStep` are sourced from `SerialObject::getMaterialOperation()` (the IFS module's serial state); the numeric enum has not been confirmed against firmware. Treat the descriptions below as a best-effort interpretation.
+
+| Code | Description (inferred) |
 |------|-------------|
 | 0 | Idle - no operation in progress |
 | 1 | Loading - filament being loaded from slot |
@@ -645,7 +647,7 @@ Content-Type: application/json
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| axis | string | Axis identifier (value is ignored by firmware) |
+| axis | string | Accepted but discarded; `extrudeCtrl_cmd` always drives the extruder (E) axis. Confirmed by tracing the firmware: the slot forwards only `delta` to `Settings::moveEAxis(float)`. |
 | delta | float | Filament length in mm (positive = extrude, negative = retract) |
 
 ### homingCtrl_cmd - Manual Homing
@@ -669,7 +671,7 @@ Content-Type: application/json
 
 ### errorCodeCtrl_cmd - Error Management
 
-Clear or manage error states:
+Clears an active error. The firmware reads **both** `action` and `errorCode`. The error is only cleared when `action` is exactly `"clearErrorCode"` **and** `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the error dialog is closed and the error code is reset; otherwise the command is a no-op.
 
 ```http
 POST http://10.0.0.42:8898/control
@@ -681,8 +683,16 @@ Content-Type: application/json
   "payload": {
     "cmd": "errorCodeCtrl_cmd",
     "args": {
-      "action": "clear"
+      "action": "clearErrorCode",
+      "errorCode": "E0048"
     }
   }
 }
 ```
+
+**Arguments:**
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| action | string | Must be exactly `"clearErrorCode"`; any other value is ignored |
+| errorCode | string | Must match the printer's current active error code (read it from `/detail` `errorCode`). The error is only cleared on an exact match |
