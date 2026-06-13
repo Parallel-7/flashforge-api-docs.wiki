@@ -86,8 +86,8 @@ Content-Type: application/json
 | currentLoadSlot | int | Slot currently being loaded (0 if none active) |
 | currentSlot | int | Slot currently active/printing (1-4, or 0 if none) |
 | slotCnt | int | Total number of slots (always 4 on AD5X; hardcoded in firmware) |
-| stateAction | int | Current action state code (see State Action Codes) |
-| stateStep | int | Current step within the action sequence |
+| stateAction | int | Operation mode — which operation is active (see State Codes) |
+| stateStep | int | Progress step within the active operation (see State Codes) |
 | slotInfos | array | Array of SlotInfo objects for each slot |
 
 ### SlotInfo Fields
@@ -99,18 +99,33 @@ Content-Type: application/json
 | materialName | string | Material type (e.g., "PLA", "PETG", "TPU") |
 | materialColor | string | Hex color code (e.g., "#FFFFFF", "#FF0000") |
 
-### State Action Codes
+### State Codes
 
-> **Note:** These code-to-meaning mappings are **inferred**, not yet firmware-verified. In `printerInfoTojson`, `stateAction`/`stateStep` are sourced from `SerialObject::getMaterialOperation()` (the IFS module's serial state); the numeric enum has not been confirmed against firmware. Treat the descriptions below as a best-effort interpretation.
+`stateAction` and `stateStep` are sourced from `SerialObject::getMaterialOperation()` (`printerInfoTojson`). `stateAction` is the **operation mode** (which operation is running); `stateStep` is the **progress step** within it.
 
-| Code | Description (inferred) |
+**`stateAction` — operation mode:**
+
+| Code | Description |
 |------|-------------|
-| 0 | Idle - no operation in progress |
-| 1 | Loading - filament being loaded from slot |
-| 2 | Unloading - filament being retracted to slot |
-| 3 | Switching - changing between slots |
-| 4 | Canceling - operation being canceled |
-| 5 | Homing - IFS selector mechanism homing |
+| 0 | Idle — no operation in progress |
+| 1 | Load — filament being loaded from slot into the extruder |
+| 2 | Unload — filament being retracted from the extruder to the slot |
+| 3 | Cancel — operation being canceled |
+
+> `stateAction` mirrors the `ms_cmd` `action` argument shifted by +1 (because 0 is reserved for idle): `action: 0` (load) → `stateAction: 1`, `action: 1` (unload) → `stateAction: 2`, `action: 2` (cancel) → `stateAction: 3`. This +1 correspondence with the command you sent is the recommended way to confirm a requested operation has actually started.
+
+**`stateStep` — progress step within the active operation:**
+
+| Code | Description |
+|------|-------------|
+| 0 | Idle / cancelled |
+| 2 | Load — step 2 |
+| 3 | Load — step 3 |
+| 4 | Unload — step 2 |
+| 5 | Unload — step 3 |
+| 6 | Complete |
+
+> The step counter is global across operation types (not per-operation), which is why load uses 2/3 and unload uses 4/5 rather than both starting at 1. Step 6 (Complete) followed by `stateAction` returning to 0 marks the end of an operation.
 
 ## Slot Configuration Commands {#slot-configuration-commands}
 
