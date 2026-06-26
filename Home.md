@@ -19,6 +19,8 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 * **[Adventurer 5M Pro Features](Adventurer-5M-Pro-Features)**: Additional commands and state fields unique to the Pro model (e.g., camera control, air filtration, TVOC sensors).
 * **[AD5X Integration](AD5X)**: Details regarding the Adventurer 5X model and its extended API commands.
 * **[AD5X IFS Material Station](AD5X-IFS-Material-Station)**: Complete integration guide for the Intelligent Filament Station, outlining multi-material command structures and state monitoring.
+* **[Creator 5 Series](Creator-5-Series)**: The 4-head CoreXY tool-changer (Creator 5 / 5 Pro). HTTP-only (no TCP), per-tool temperatures, material station, and a distinct command surface.
+  * **[Creator 5 Filament Palette](Creator-5-Filament-Palette)**: The Creator 5's own 24-color palette and 21-material list (distinct from the AD5X).
 * **[Adventurer 3 Series](Adventurer-3-Series)**: Legacy TCP-only protocol and communication references.
 * **[Adventurer 4 Series](Adventurer-4-Series)**: TCP-only protocol reference for the A4 Pro and A4 Lite.
 

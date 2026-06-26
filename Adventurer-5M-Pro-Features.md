@@ -75,7 +75,7 @@ Content-Type: application/json
 ```json
 {
   "detail": {
-    "cameraStreamUrl": "http://10.0.0.42:8080/stream"
+    "cameraStreamUrl": "http://10.0.0.42:8080/?action=stream"
   }
 }
 ```
@@ -262,7 +262,17 @@ Content-Type: application/json
 
 To programmatically determine if a printer is a Pro model:
 
-### Method 1: Check /product
+### Method 1 (Recommended): Check `/detail` `pid`
+
+The `pid` field is the canonical model identifier. Firmware reports it in `/detail` as a **hex-encoded string**; parse it base-16 to get the decimal the client uses. For the 5M family:
+
+- `36` ("0024") = Adventurer 5M Pro
+- `35` ("0023") = Adventurer 5M
+- `38` ("0026") = Adventurer 5X (AD5X)
+
+This is the **most reliable method** and is stable across user printer-name renames. It is the preferred model-identification check. See [Printer PIDs](Printer-PIDs) for the full list.
+
+### Method 2: Check /product — filtration capability
 
 ```http
 POST http://10.0.0.42:8898/product
@@ -278,16 +288,16 @@ Look for:
 }
 ```
 
-If these values are non-zero, the printer has filtration (Pro feature).
+Filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR). Note that the `/product` CtrlState flags are **not reliable** across models/firmware — FlashForge firmware may report `1` for absent hardware or `0` for present hardware — so even a matching pair is only a hint, not authoritative. Prefer the `pid` method above; see [Feature Detection](Adventurer-5M-Series#feature-detection) for full guidance.
 
-### Method 2: Check /detail
+### Method 3: Check /detail — feature fields
 
 Look for:
 - `cameraStreamUrl` field present
 - `tvoc` field present
 - `internalFanStatus` / `externalFanStatus` fields present
 
-### Method 3: Check Machine Type
+### Method 4: Check Machine Type
 
 Use TCP M115:
 ```

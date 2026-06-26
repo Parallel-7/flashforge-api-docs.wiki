@@ -12,6 +12,7 @@
 - [State Machines](State-Machines)
 - [Capability Matrix](Capability-Matrix)
 - [Error Codes](Error-Codes)
+- [Printer PIDs](Printer-PIDs)
 
 ### Printer Families
 
@@ -19,6 +20,8 @@
   - [5M Pro Features](Adventurer-5M-Pro-Features)
 - [AD5X](AD5X)
   - [IFS Material Station](AD5X-IFS-Material-Station)
+- [Creator 5 Series](Creator-5-Series)
+  - [Filament Palette](Creator-5-Filament-Palette)
 - [Adventurer 4 Series](Adventurer-4-Series)
 - [Adventurer 3 Series](Adventurer-3-Series)
 

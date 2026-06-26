@@ -91,7 +91,7 @@ Content-Type: application/json
   "detail": {
     "autoShutdown": "open",
     "autoShutdownTime": 30,
-    "cameraStreamUrl": "http://10.0.0.43:8080/stream",
+    "cameraStreamUrl": "http://10.0.0.43:8080/?action=stream",
     "chamberFanSpeed": 100,
     "chamberTargetTemp": 0,
     "chamberTemp": 45,
@@ -122,7 +122,7 @@ Content-Type: application/json
     "nozzleCnt": 1,
     "nozzleModel": "0.4mm",
     "nozzleStyle": 1,
-    "pid": 123,
+    "pid": 36,
     "platTargetTemp": 60,
     "platTemp": 58,
     "polarRegisterCode": "IJKLMNOP",
@@ -159,6 +159,7 @@ Content-Type: application/json
 | lightStatus | string | LED status ("open" or "close") |
 | firmwareVersion | string | Firmware version string |
 | name | string | Printer name |
+| pid | int | Product ID — canonical model identifier. Firmware reports it as a **hex string** (parse base-16). 35 = 5M, 36 = 5M Pro, 38 = AD5X. Most reliable model detector; see [Printer PIDs](Printer-PIDs). |
 | tvoc | int | TVOC level (5M Pro only) |
 
 ### /product - Get Feature Availability
@@ -200,6 +201,8 @@ Content-Type: application/json
 |-------|-------|-------------|
 | 0 | Not available/controllable | Feature not present |
 | 1 | Available/controllable | Feature is present |
+
+> ⚠️ **Note:** The `/product` `*CtrlState` flags are **NOT a reliable** indicator of hardware capabilities. FlashForge firmware may report `1` for absent hardware or `0` for present hardware across models and firmware versions — do not use them as the source of truth. Instead, identify the model via `/detail` `pid` (see [Printer PIDs](Printer-PIDs)) and consult the [Capability Matrix](Capability-Matrix).
 
 **Note:** Even if `lightCtrlState` returns `0`, the `lightControl_cmd` often still functions. This is common with aftermarket LED installations.
 
@@ -598,7 +601,29 @@ Initiates a print job for a file already on the printer's storage.
 
 **Method:** `POST`
 
-**Request:**
+**Request body — firmware 3.1.3+ (modern, current), single-color / standard:**
+
+Firmware 3.1.3 and newer (including 3.2.7) **requires** the extended body. For single-color / non-material-station prints the material-station fields are sent disabled (empty):
+
+```http
+POST http://10.0.0.42:8898/printGcode
+Content-Type: application/json
+
+{
+  "serialNumber": "SNADVA5MXXXXX",
+  "checkCode": "12345",
+  "fileName": "Benchy.gcode",
+  "levelingBeforePrint": true,
+  "flowCalibration": false,
+  "useMatlStation": false,
+  "gcodeToolCnt": 0,
+  "materialMappings": []
+}
+```
+
+**Pre-3.1.3 (legacy) — minimal body:**
+
+Older firmware accepted only the four core fields. On 3.1.3+ this minimal body is rejected or misbehaves, so it should only be used when targeting pre-3.1.3 firmware:
 
 ```http
 POST http://10.0.0.42:8898/printGcode
@@ -612,12 +637,65 @@ Content-Type: application/json
 }
 ```
 
+**Request (AD5X multi-material):**
+
+AD5X multi-color/multi-material prints must carry the tool→slot mapping in the request body. Set `useMatlStation: true`, put one entry per gcode tool in `materialMappings`, and make `gcodeToolCnt` equal the array length.
+
+```http
+POST http://10.0.0.42:8898/printGcode
+Content-Type: application/json
+
+{
+  "serialNumber": "SNADVA5MXXXXX",
+  "checkCode": "12345",
+  "fileName": "Multicolor.gcode",
+  "levelingBeforePrint": true,
+  "firstLayerInspection": false,
+  "flowCalibration": false,
+  "timeLapseVideo": false,
+  "useMatlStation": true,
+  "gcodeToolCnt": 2,
+  "materialMappings": [
+    {
+      "toolId": 0,
+      "slotId": 1,
+      "materialName": "PLA",
+      "toolMaterialColor": "#FFFFFF",
+      "slotMaterialColor": "#FFFFFF"
+    },
+    {
+      "toolId": 1,
+      "slotId": 2,
+      "materialName": "PLA",
+      "toolMaterialColor": "#FF0000",
+      "slotMaterialColor": "#FF0000"
+    }
+  ]
+}
+```
+
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | serialNumber | string | Printer serial number |
 | checkCode | string | Printer check code |
-| fileName | string | Name of file to print |
+| fileName | string | Name of file to print (must already be on printer storage) |
 | levelingBeforePrint | boolean | Perform auto-leveling before print |
+| firstLayerInspection | boolean | AD5X only — run first-layer inspection |
+| flowCalibration | boolean | AD5X only — perform flow calibration |
+| timeLapseVideo | boolean | AD5X only — capture time-lapse video |
+| useMatlStation | boolean | AD5X only — drive the material station (set `true` for multi-material) |
+| gcodeToolCnt | integer | AD5X only — number of tool channels in the gcode (1-4); equals `materialMappings` length |
+| materialMappings | array | AD5X only — tool→slot mapping objects (see below) |
+
+**Material mapping object:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| toolId | integer | G-code tool index, **0-based** (0-3) |
+| slotId | integer | Material station slot, **1-based** (1-4) |
+| materialName | string | Material type, e.g. `PLA` |
+| toolMaterialColor | string | Color declared in the gcode, `#RRGGBB` |
+| slotMaterialColor | string | Color of the physical slot filament, `#RRGGBB` |
 
 **Response:**
 
@@ -628,7 +706,7 @@ Content-Type: application/json
 }
 ```
 
-**Note:** For AD5X multi-material prints with material station options, use the `/control` endpoint with `newLocalJob_cmd` or upload via `/uploadGcode` with the appropriate headers.
+> **Note:** `toolId` is 0-based (0-3) while `slotId` is 1-based (1-4) — do not confuse the two. To set the mapping at upload time (or to start printing immediately on upload), use `/uploadGcode` and pass `materialMappings` as a **Base64-encoded** header. See [Multi-Material Printing Workflow](AD5X-IFS-Material-Station#multi-material-printing-workflow) for the end-to-end sequence.
 
 ### /uploadGcode - Upload File
 
@@ -645,14 +723,16 @@ Uploads a file to the printer and optionally starts printing immediately.
 | serialNumber | Printer serial number |
 | checkCode | Printer check code |
 | fileSize | File size in bytes |
-| printNow | "0" or "1" (string boolean) |
-| levelingBeforePrint | "0" or "1" (string boolean) |
-| flowCalibration | "0" or "1" (AD5X only) |
-| useMatlStation | "0" or "1" (AD5X only) |
+| printNow | "true" or "false" (string boolean) |
+| levelingBeforePrint | "true" or "false" (string boolean) |
+| flowCalibration | "true" or "false" (AD5X only) |
+| useMatlStation | "true" or "false" (AD5X only) |
 | gcodeToolCnt | Number of tools (AD5X only, integer as string) |
 | materialMappings | Base64-encoded JSON array (AD5X only) |
-| firstLayerInspection | "0" or "1" (AD5X only, firmware dependent) |
-| timeLapseVideo | "0" or "1" (AD5X only, firmware dependent) |
+| firstLayerInspection | "true" or "false" (AD5X only, firmware dependent) |
+| timeLapseVideo | "true" or "false" (AD5X only, firmware dependent) |
+
+> **Note:** Boolean headers use lowercase string values (`"true"`/`"false"`).
 
 **Request (5M/5M Pro):**
 
@@ -662,10 +742,10 @@ Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345
 fileSize: 1234567
-printNow: 1
-levelingBeforePrint: 1
-flowCalibration: 0
-useMatlStation: 0
+printNow: "true"
+levelingBeforePrint: "true"
+flowCalibration: "false"
+useMatlStation: "false"
 gcodeToolCnt: 0
 materialMappings: []
 

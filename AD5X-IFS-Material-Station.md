@@ -94,7 +94,7 @@ Content-Type: application/json
 
 | Field | Type | Description |
 |-------|------|-------------|
-| slotId | int | Slot ID, **1-based (1-4)** — matches the `slot` argument of `msConfig_cmd`/`ms_cmd`. Confirmed in firmware (`getSlotInfos` emits `index + 1`) and in both clients (ff-5mp-api-ts, FlashForgeUI-Electron). **Note:** `toolId` in AD5X material mappings is 0-based (0-3); don't confuse the two. |
+| slotId | int | Slot ID, **1-based (1-4)** — matches the `slot` argument of `msConfig_cmd`/`ms_cmd`. **Note:** `toolId` in AD5X material mappings is 0-based (0-3); don't confuse the two. |
 | hasFilament | bool | Whether filament is detected in the slot |
 | materialName | string | Material type (e.g., "PLA", "PETG", "TPU") |
 | materialColor | string | Hex color code (e.g., "#FFFFFF", "#FF0000") |
@@ -571,10 +571,10 @@ Content-Type: multipart/form-data
 serialNumber: SNADVA5XXXXX
 checkCode: 12345
 fileSize: 1234567
-printNow: true
-levelingBeforePrint: true
-flowCalibration: false
-useMatlStation: true
+printNow: "true"
+levelingBeforePrint: "true"
+flowCalibration: "false"
+useMatlStation: "true"
 gcodeToolCnt: 2
 materialMappings: W3sidG9vbElkIjowLCJzbG90SWQiOjEsIm1hdGVyaWFsTmFtZSI6IlBMQSIsInRvb2xNYXRlcmlhbENvbG9yIjoiI0ZGRkZGRiIsInNsb3RNYXRlcmlhbENvbG9yIjoiI0ZGRkZGRiJ9LHsidG9vbElkIjoxLCJzbG90SWQiOjIsIm1hdGVyaWFsTmFtZSI6IlBMQSIsInRvb2xNYXRlcmlhbENvbG9yIjoiI0ZGMDAwMCIsInNsb3RNYXRlcmlhbENvbG9yIjoiI0ZGMDAwMCJ9XQ==
 

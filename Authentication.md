@@ -58,12 +58,12 @@ Content-Type: multipart/form-data
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345
 fileSize: 1234567
-printNow: 1
+printNow: "true"
 
 [multipart form data]
 ```
 
-**Note:** Boolean header values use "0" or "1" string format, not "true"/"false".
+**Note:** Boolean header values use the lowercase string format "true"/"false" (e.g. `printNow: "true"`), not "0"/"1".
 
 ### Authentication Errors
 

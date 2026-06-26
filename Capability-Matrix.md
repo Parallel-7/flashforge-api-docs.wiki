@@ -8,6 +8,7 @@ This document maps API support across FlashForge printer families, showing which
 |--------|----------------|-------------|------------|
 | Adventurer 5M / 5M Pro | 3.2.7 | HTTP 8898 + TCP 8899 | CheckCode |
 | AD5X | 1.1.7, 1.2.1 | HTTP 8898 + TCP 8899 + IFS | CheckCode |
+| Creator 5 / 5 Pro | 1.7.8 / 1.9.2 | HTTP 8898 only (no TCP) + material station | CheckCode |
 | Adventurer 3 Series | 2023 lineage | TCP 8899 | None |
 | Adventurer 4 Series | Pro: 1.2.1, Lite: 2.0.5 | TCP 8899 | None |
 
@@ -212,3 +213,59 @@ This document maps API support across FlashForge printer families, showing which
 | timeLapseVideo | No | No | Yes* |
 
 *Firmware dependent
+
+## Creator 5 / 5 Pro (HTTP-Only)
+
+The Creator 5 series is a 4-head CoreXY tool-changer that does **not** fit the columns above: it has **no TCP command server (8899)** and a distinct `/control` command set, so it is documented separately here. See **[Creator 5 Series](Creator-5-Series)** for full detail.
+
+### Protocol Support
+
+| Feature | Creator 5 | Creator 5 Pro |
+|---------|-----------|---------------|
+| HTTP REST API (8898) | Yes | Yes |
+| TCP Protocol (8899) | **No** | **No** |
+| Camera MJPEG (8080) | Yes | Yes |
+| UDP Discovery (Modern) | Yes | Yes |
+| Authentication | CheckCode | CheckCode |
+
+### HTTP `/control` Commands
+
+The firmware implements **12** commands; the AD5X motion/material commands are **absent** (and an absent command is silently ACKed with `{code:0}` — not a real success).
+
+| Command | Creator 5 | Notes |
+|---------|-----------|-------|
+| `temperatureCtl_cmd` | Yes | Per-tool via `nozzles[4]`; `rightNozzle`/`leftNozzle` ignored |
+| `printerCtl_cmd` | Yes | speed / fans / z-offset |
+| `lightControl_cmd` | Yes | chamber LED |
+| `circulateCtl_cmd` | Yes | filtration fans (Pro) |
+| `jobCtl_cmd` | Yes | pause / continue / cancel |
+| `stateCtrl_cmd` | Yes | |
+| `msConfig_cmd` | Yes | slot **metadata only** (`{slot, mt, rgb}`) |
+| `calibration_cmd` / `reName_cmd` / `streamCtrl_cmd` / `delayClose_cmd` / `userProfile_cmd` | Yes | cloud/app-originated |
+| `ms_cmd` (load/unload) | **No** | no slot load/unload command |
+| `moveCtrl_cmd` / `homingCtrl_cmd` / `extrudeCtrl_cmd` | **No** | no axis jog/home/extrude |
+| `errorCodeCtrl_cmd` | **No** | no error-clear command |
+
+### Hardware Features
+
+| Feature | Creator 5 | Creator 5 Pro |
+|---------|-----------|---------------|
+| Tool heads (extruders) | 4 | 4 |
+| Material Station (4-slot) | Yes | Yes |
+| Built-in Camera | Yes | Yes |
+| Heated Chamber (reading) | Yes | Yes |
+| Heated Chamber (control) | ⚠️ Unverified | ⚠️ Unverified |
+| Air Filtration | No | Yes |
+| Door Sensor | No (cosmetic) | Yes |
+
+### Print Job Parameters
+
+| Parameter | Where sent | Notes |
+|-----------|------------|-------|
+| levelingBeforePrint | upload + print | required on `/printGcode` |
+| flowCalibration | upload + print | |
+| timeLapseVideo | upload + print | |
+| useMatlStation | **upload only** | string `"true"`/`"false"` |
+| gcodeToolCnt | **upload only** | tool count (≥1) |
+| materialMappings | **`/printGcode` only** | 5-field shape (same as AD5X); omit for single-tool |
+| firstLayerInspection | — | not supported on Creator 5 |

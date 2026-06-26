@@ -59,12 +59,15 @@ The `/control` endpoint accepts various command payloads.
 |---------|-------------|------------|
 | `lightControl_cmd` | LED on/off | status: "open"/"close" |
 | `jobCtl_cmd` | Job control | action: "pause"/"continue"/"cancel" |
-| `printerCtl_cmd` | Print settings | speed, zAxisCompensation, fans |
-| `temperatureCtl_cmd` | Temperature control | nozzleTemp, platformTemp |
+| `printerCtl_cmd` | Print settings | speed, zAxisCompensation, chamberFan, coolingFan, coolingLeftFan (int %; fan sentinel -200=no change) |
+| `temperatureCtl_cmd` | Temperature control | rightNozzle, leftNozzle, platform, chamber (int; -100=off, -200=no change) |
 | `stateCtrl_cmd` | State control | action: "setClearPlatform" |
 | `reName_cmd` | Rename printer | name: string |
-| `delayClose_cmd` | Auto shutdown | status, time |
+| `delayClose_cmd` | Auto shutdown | automaticShutdown: "open"/"close", shutdownAfterTime: int (minutes) |
 | `calibration_cmd` | Calibration | Various |
+
+**Note:** `temperatureCtl_cmd` is accepted by the firmware over HTTP, but on the base Adventurer 5M, nozzle/bed temperatures are typically driven over TCP via M-codes (M104/M140); reserve `temperatureCtl_cmd` for HTTP-only models.
+**Note:** For `printerCtl_cmd`, `chamberFan` and `coolingFan` are fan-speed percentages where the sentinel `-200` means "no change" (omit the field or send `-200` to leave a fan unchanged). `coolingLeftFan` targets the left part-cooling fan on dual-fan setups (e.g. 5M Pro / AD5X); single-fan machines ignore it.
 
 ### Example: Pause Print
 
@@ -156,15 +159,32 @@ Content-Type: application/json
     "externalFanCtrlState": 1,    // Pro: exhaust available
     "lightCtrlState": 1,          // LEDs available
     "nozzleTempCtrlState": 1,
+    "chamberTempCtrlState": 1,    // Pro: heated chamber available
     "platformTempCtrlState": 1
   }
 }
 ```
 
-**Detection Logic:**
+**Detecting Capabilities — the reliable approach:**
 
-- If `internalFanCtrlState` or `externalFanCtrlState` is non-zero: 5M Pro
-- If `lightCtrlState` is 0 but LED control works: Aftermarket LEDs installed
+The `/product` `*CtrlState` flags (`internalFanCtrlState`, `externalFanCtrlState`, `lightCtrlState`, `chamberTempCtrlState`, etc.) are **not a reliable** source of truth for which hardware is present. Across models and firmware versions FlashForge firmware may report `1` for absent hardware (over-report) or `0` for hardware that is actually present (under-report). Do **not** use them to decide whether a feature exists.
+
+Use this approach instead:
+
+1. Identify the model from `/detail` `pid`. It is a hex string — parse it base-16 to a decimal, then look it up in the [Printer PIDs](Printer-PIDs) table.
+2. Map that model to its capabilities using a hardcoded [Capability Matrix](Capability-Matrix).
+3. Treat the `/product` `*CtrlState` flags as a secondary hint only — never the source of truth.
+
+```pseudo
+pid_hex = detail.pid              # e.g. "0024"
+pid    = int(pid_hex, 16)         # 36 -> Adventurer 5M Pro
+caps   = CAPABILITY_MATRIX[pid]   # { filtration: true, camera: true, led: true, ... }
+# /product CtrlState is only a corroborating hint, not authoritative
+```
+
+**Known quirks (hints, not detection methods):**
+- **Aftermarket LEDs:** if `lightCtrlState` reads `0` yet `lightControl_cmd` still toggles the light, the machine has aftermarket LEDs installed.
+- **Filtration hint:** if you *do* inspect fan state, filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR) — and even a matching pair is only a hint, not proof.
 
 ### Using /detail Endpoint
 
@@ -184,13 +204,17 @@ Content-Type: multipart/form-data
 serialNumber: SNADVA5MXXXXX
 checkCode: 12345
 fileSize: 1234567
-printNow: false
-levelingBeforePrint: true
+printNow: "false"
+levelingBeforePrint: "true"
 
 [gcodeFile form data with binary content]
 ```
 
 ### Print Local File
+
+The request body format changed at firmware **3.1.3**. Firmware 3.1.3 and newer (including 3.2.7, which these specs target) **requires** the extended body — sending the legacy minimal body will be rejected or misbehave on 3.1.3+. Send the request body that matches the printer's firmware version.
+
+**Pre-3.1.3 (legacy) — minimal body:**
 
 ```http
 POST http://10.0.0.42:8898/printGcode
@@ -201,6 +225,26 @@ Content-Type: application/json
   "checkCode": "12345",
   "fileName": "Benchy.gcode",
   "levelingBeforePrint": true
+}
+```
+
+**3.1.3+ (modern, current) — extended body:**
+
+For single-color / non-material-station prints the extra fields are sent disabled (empty):
+
+```http
+POST http://10.0.0.42:8898/printGcode
+Content-Type: application/json
+
+{
+  "serialNumber": "SNADVA5MXXXXX",
+  "checkCode": "12345",
+  "fileName": "Benchy.gcode",
+  "levelingBeforePrint": true,
+  "flowCalibration": false,
+  "useMatlStation": false,
+  "gcodeToolCnt": 0,
+  "materialMappings": []
 }
 ```
 
