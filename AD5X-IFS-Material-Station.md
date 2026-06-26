@@ -100,9 +100,6 @@ Content-Type: application/json
 | materialColor | string | Hex color code (e.g., "#FFFFFF", "#FF0000") |
 
 ### State Codes
-
-`stateAction` and `stateStep` are sourced from `SerialObject::getMaterialOperation()` (`printerInfoTojson`). `stateAction` is the **operation mode** (which operation is running); `stateStep` is the **progress step** within it.
-
 **`stateAction` — operation mode:**
 
 | Code | Description |
@@ -306,13 +303,6 @@ Additional materials supported by the firmware:
 
 ### UI-Recognized Color Palette
 
-The printer UI recognizes and displays these hex color codes:
-
-```
-#FFFFFF  #FEF043  #DCF478  #0ACC38  #067749  #0C6283  #0DE2A0  #75D9F3
-#45A8F9  #2750E0  #46328E  #A03CF7  #F330F9  #D4B0DC  #F95D73  #F72224
-#7C4B00  #F98D33  #FDEBD5  #D3C4A3  #AF7836  #898989  #BCBCBC  #161616
-```
 
 | Color Name | Hex Code |
 |------------|----------|
