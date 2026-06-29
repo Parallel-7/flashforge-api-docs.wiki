@@ -12,7 +12,7 @@ The Creator 5 and Creator 5 Pro are **4-head CoreXY tool-changers** in the 5M/AD
 | Tool heads (extruders) | 4 | 4 |
 | Material station (4-slot) | Yes | Yes |
 | Built-in camera | Yes | Yes |
-| Heated chamber | Yes (control ⚠️ unverified) | Yes (control ⚠️ unverified) |
+| Heated chamber | Yes (set/read, max 80 °C) | Yes (set/read, max 80 °C) |
 | Air filtration / aux fans | No | Yes |
 | Door sensor | No (cosmetic `doorStatus`) | Yes |
 
@@ -29,7 +29,7 @@ Architecture: MIPS32 LE (Ingenic), Klipper-based. Firmware is distributed via **
 
 ## HTTP-Only Architecture
 
-The Creator 5 runs the same `OrcaServer` (cpp-httplib) HTTP stack as the 5M/AD5X, but it is the **only modern model with no TCP control channel**:
+The Creator 5 runs the same HTTP API stack as the 5M/AD5X, but it is the **only modern model with no TCP control channel**:
 
 - Inbound listeners are limited to **HTTP 8898**, **camera MJPEG 8080**, and **UDP discovery**. All other sockets are outbound (MQTT/HTTPS cloud).
 - There is **no port 8899**, so any "TCP-first" connection flow fails. Clients must connect over HTTP only — see [Connection Model](#connection-model).
@@ -46,7 +46,7 @@ Identical model to the rest of the 5M family (see [Authentication](Authenticatio
 
 ## HTTP Endpoints
 
-For the full request/response schema see the endpoint YAML. Registration order (RE-confirmed):
+For the full request/response schema see the endpoint YAML. Available endpoints:
 
 | # | Endpoint | Method | Auth |
 |---|----------|--------|------|
@@ -101,41 +101,39 @@ Send via `/control` with `temperatureCtl_cmd`. The body is `{ serialNumber, chec
   "cmd": "temperatureCtl_cmd",
   "args": {
     "platform":    60,                 // heated bed
-    "rightNozzle": -200,               // legacy scalar — NOT read by C5 firmware
-    "leftNozzle":  -200,               // legacy scalar — NOT read by C5 firmware
-    "chamber":     -200,               // chamber heater (see caveat below)
-    "nozzles":     [220, -200, -200, -200]  // PER-TOOL targets — the only path that drives C5 tools
+    "rightNozzle": -200,               // legacy scalar — not used by the Creator 5
+    "leftNozzle":  -200,               // legacy scalar — not used by the Creator 5
+    "chamber":     -200,               // chamber heater (max 80 °C)
+    "nozzles":     [220, -200, -200, -200]  // per-tool targets — the only path that drives the tools
   }
 }
 ```
 
-> **Per-tool temps use the `nozzles` array only.** On the Creator 5 the firmware's temperature handler **never reads `rightNozzle` / `leftNozzle`** — those legacy scalars are ignored. Tool temperatures are driven exclusively through `nozzles[]`, indexed T0–T3.
+The Creator 5 drives its tool heads **only** through the `nozzles` array — one entry per head, in order (index 0 is the first head; the printer UI numbers the heads **T1–T4**). The `rightNozzle` / `leftNozzle` scalars are not used. The bed (`platform`) and `chamber` use their scalar fields.
 
-### Sentinels (apply to every field, including each `nozzles[]` element)
+### Sentinels
 
-| Value | Meaning |
-|-------|---------|
-| `-200` | No change (the parser pre-seeds all slots to `-200`) |
-| `-100` | Off (firmware rewrites to 0) |
-| any other int | Target °C |
+The "off" value differs between the scalar fields and the per-tool `nozzles` array:
+
+| Field | No change | Off | Set target |
+|-------|-----------|-----|------------|
+| `platform`, `chamber` | `-200` | `-100` | target °C |
+| each `nozzles[]` element | `-200` | **`0`** | target °C |
+
+> **To turn a tool head off, set its `nozzles[]` element to `0`** — not `-100`. The per-tool array only treats `0` as off; a `-100` there is ignored and the tool keeps heating. (`-100` turns off the scalar `platform` / `chamber` fields only.)
 
 ### Hard constraint
 
-`nozzles` must be an array of **exactly 4 elements** (`isArray && size() == 4`) or the entire per-tool block is skipped. Always send 4 entries; use `-200` for tools you are not changing — even for a bed- or chamber-only command.
+`nozzles` must be an array of **exactly 4 elements** or the per-tool block is ignored. Always send 4 entries, using `-200` for tools you are not changing — even on a bed- or chamber-only command.
 
 Read back per-tool temperatures from `/detail` `nozzleTemps[4]` / `nozzleTargetTemps[4]` (current / target). The `rightTemp` / `leftTemp` scalars are legacy.
 
-## Chamber Heater ⚠️ Pending Hardware Verification
+## Chamber Heater
 
-The Creator 5 and 5 Pro both have a physically heated chamber (Klipper `[heater_generic chamber_heater]`, `max_temp: 80`, byte-identical on both models), and the full control path exists end-to-end:
+The Creator 5 and 5 Pro both have a physically heated chamber (max **80 °C**), and chamber heating is **verified working** on both models.
 
-- `temperatureCtl_cmd` accepts a `chamber` arg, and `/product` reports `chamberTempCtrlState: 1`.
-- The TypeScript client exposes `setChamberTemp` / `cancelChamberTemp` and FlashForgeUI renders a chamber Set/Off cell (clamped to 80 °C).
-
-**However, two independent testers report that the chamber does not measurably heat in response to the command.** Because `/control` silently ACKs no-op commands with `{code:0}`, a success response does **not** confirm the chamber heated.
-
-- **`chamberTemp` (reading) — confirmed.** The live value is real (24 °C in the reference capture).
-- **Chamber heating (control) — unverified.** Treat as experimental until a tester confirms physical heating.
+- **Set / clear** the target with the `chamber` field of `temperatureCtl_cmd`: a target up to 80 °C to heat, `-100` to turn off, or `-200` to leave unchanged.
+- **Read** the live chamber temperature from `/detail` `chamberTemp`, and the current target from `chamberTargetTemp`.
 
 ## Print Workflow
 
@@ -145,7 +143,7 @@ The Creator 5 splits the multi-tool workflow across **upload** and **print-start
 
 `multipart/form-data`, field name `gcodeFile`, streamed. Accepts `.gcode` and `.3mf` (a `.3mf` is unzipped on-device to its embedded `.gcode`).
 
-Headers sent by the client:
+Request headers:
 
 ```
 serialNumber, checkCode, fileSize, printNow, levelingBeforePrint,

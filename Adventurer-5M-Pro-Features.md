@@ -264,7 +264,7 @@ To programmatically determine if a printer is a Pro model:
 
 ### Method 1 (Recommended): Check `/detail` `pid`
 
-The `pid` field is the canonical model identifier. Firmware reports it in `/detail` as a **hex-encoded string**; parse it base-16 to get the decimal the client uses. For the 5M family:
+The `pid` field is the canonical model identifier. Firmware reports it in `/detail` as a **hex-encoded string**; parse it base-16 to get the decimal model number. For the 5M family:
 
 - `36` ("0024") = Adventurer 5M Pro
 - `35` ("0023") = Adventurer 5M

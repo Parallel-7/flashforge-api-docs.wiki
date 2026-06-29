@@ -139,7 +139,6 @@ The FlashForge VID `0x2B71` is used only in firmware OTA API calls — it is not
     etc/                ← writable copy of /etc (bind-mounted over squashfs /etc)
     MAC                 ← device MAC address
     modules/            ← 8821cu.ko WiFi driver
-    firmwareExe         → printer application
 /usr/data/              ← user data partition
     config/             ← printer.cfg (serial number, credentials)
     logs/               ← application logs

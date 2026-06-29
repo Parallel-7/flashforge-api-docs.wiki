@@ -138,7 +138,7 @@ For legacy printers, initiate a TCP connection to retrieve the serial number.
 
 1. Verify the printer is powered on and connected to the network
 2. Check firewall settings allow UDP traffic on discovery ports
-3. Ensure the client is on the same network segment as the printer
+3. Ensure your computer is on the same network segment as the printer
 4. Try direct IP connection if discovery fails
 
 ### Multiple Responses

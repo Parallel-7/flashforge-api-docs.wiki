@@ -234,7 +234,7 @@ The firmware implements **12** commands; the AD5X motion/material commands are *
 
 | Command | Creator 5 | Notes |
 |---------|-----------|-------|
-| `temperatureCtl_cmd` | Yes | Per-tool via `nozzles[4]`; `rightNozzle`/`leftNozzle` ignored |
+| `temperatureCtl_cmd` | Yes | Per-tool via `nozzles[4]` (set a tool to `0` to turn it off); `rightNozzle`/`leftNozzle` not used |
 | `printerCtl_cmd` | Yes | speed / fans / z-offset |
 | `lightControl_cmd` | Yes | chamber LED |
 | `circulateCtl_cmd` | Yes | filtration fans (Pro) |
@@ -254,7 +254,7 @@ The firmware implements **12** commands; the AD5X motion/material commands are *
 | Material Station (4-slot) | Yes | Yes |
 | Built-in Camera | Yes | Yes |
 | Heated Chamber (reading) | Yes | Yes |
-| Heated Chamber (control) | ⚠️ Unverified | ⚠️ Unverified |
+| Heated Chamber (control) | Yes (max 80 °C) | Yes (max 80 °C) |
 | Air Filtration | No | Yes |
 | Door Sensor | No (cosmetic) | Yes |
 
