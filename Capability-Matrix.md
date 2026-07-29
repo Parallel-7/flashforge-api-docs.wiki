@@ -230,21 +230,25 @@ The Creator 5 series is a 4-head CoreXY tool-changer that does **not** fit the c
 
 ### HTTP `/control` Commands
 
-The firmware implements **12** commands; the AD5X motion/material commands are **absent** (and an absent command is silently ACKed with `{code:0}` — not a real success).
+The firmware implements **12** commands; the **7** AD5X motion/material commands are **absent** (and an absent command is silently ACKed with `{code:0}` — not a real success).
 
 | Command | Creator 5 | Notes |
 |---------|-----------|-------|
 | `temperatureCtl_cmd` | Yes | Per-tool via `nozzles[4]` (set a tool to `0` to turn it off); `rightNozzle`/`leftNozzle` not used |
 | `printerCtl_cmd` | Yes | speed / fans / z-offset |
 | `lightControl_cmd` | Yes | chamber LED |
-| `circulateCtl_cmd` | Yes | filtration fans (Pro) |
+| `circulateCtl_cmd` | Yes* | filtration fans (Pro; present but **NOT API-controllable**) |
 | `jobCtl_cmd` | Yes | pause / continue / cancel |
 | `stateCtrl_cmd` | Yes | |
 | `msConfig_cmd` | Yes | slot **metadata only** (`{slot, mt, rgb}`) |
-| `calibration_cmd` / `reName_cmd` / `streamCtrl_cmd` / `delayClose_cmd` / `userProfile_cmd` | Yes | cloud/app-originated |
+| `calibration_cmd` / `reName_cmd` / `streamCtrl_cmd`† / `delayClose_cmd` / `userProfile_cmd` | Yes | cloud/app-originated |
 | `ms_cmd` (load/unload) | **No** | no slot load/unload command |
+| `ipdMs_cmd` / `ipdMsConfig_cmd` | **No** | AD5X independent-material commands |
 | `moveCtrl_cmd` / `homingCtrl_cmd` / `extrudeCtrl_cmd` | **No** | no axis jog/home/extrude |
 | `errorCodeCtrl_cmd` | **No** | no error-clear command |
+
+*Accepted and ACKed, but does not actuate the filtration fans on the Pro; the base Creator 5 has no filtration hardware at all (TVOC is read-only, Pro only)
+†`streamCtrl_cmd` is accepted but a **no-op across the whole Creator 5 series** — the MJPEG stream is always served on :8080 and cannot be started or stopped via the API
 
 ### Hardware Features
 
@@ -253,9 +257,10 @@ The firmware implements **12** commands; the AD5X motion/material commands are *
 | Tool heads (extruders) | 4 | 4 |
 | Material Station (4-slot) | Yes | Yes |
 | Built-in Camera | Yes | Yes |
-| Heated Chamber (reading) | Yes | Yes |
-| Heated Chamber (control) | Yes (max 80 °C) | Yes (max 80 °C) |
-| Air Filtration | No | Yes |
+| Heated Chamber (reading) | No | Yes |
+| Heated Chamber (control) | No | Yes (max 80 °C, controllable) |
+| Air Filtration | No | Yes (present, not API-controllable) |
+| TVOC Sensor | No | Yes (read-only) |
 | Door Sensor | No (cosmetic) | Yes |
 
 ### Print Job Parameters

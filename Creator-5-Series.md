@@ -12,9 +12,12 @@ The Creator 5 and Creator 5 Pro are **4-head CoreXY tool-changers** in the 5M/AD
 | Tool heads (extruders) | 4 | 4 |
 | Material station (4-slot) | Yes | Yes |
 | Built-in camera | Yes | Yes |
-| Heated chamber | Yes (set/read, max 80 °C) | Yes (set/read, max 80 °C) |
-| Air filtration / aux fans | No | Yes |
+| Heated chamber | **No** | **Yes** (set/read, max 80 °C, controllable) |
+| Air filtration / aux fans | No | Yes (present, **not API-controllable**) |
+| TVOC sensor | No | Yes (read-only) |
 | Door sensor | No (cosmetic `doorStatus`) | Yes |
+
+> **Camera:** the MJPEG stream on port 8080 works on both models, but it cannot be started or stopped through the API — `streamCtrl_cmd` is a no-op across the whole series.
 
 Both models share productType `0x5A02`; the **PID is the only reliable family discriminator** (see [Printer PIDs](Printer-PIDs)). Build volume reported by `/detail` `measure` is **256×256×256** (the `310x260x270` value seen in the update-checker JSON is stale — trust the on-device value).
 
@@ -24,6 +27,7 @@ Both models share productType `0x5A02`; the **PID is the only reliable family di
 |---------|-------|--------------------|
 | 1.7.8 (base) | Creator 5 | `endpoints_creator5_1.9.2.yaml` |
 | 1.9.2 | Creator 5 Pro | `endpoints_creator5_1.9.2.yaml` |
+| 1.9.4 | Creator 5 / Creator 5 Pro | Same as 1.9.2 |
 
 Architecture: MIPS32 LE (Ingenic), Klipper-based. Firmware is distributed via **VoxelShare only** (not sz3dp).
 
@@ -65,7 +69,7 @@ Unmatched paths return "page not found" (no catch-all handler).
 
 ## `/control` Command Set
 
-`/control` dispatches on the `payload.cmd` string. The Creator 5 firmware has a dispatch branch for **12 commands**; the 9 AD5X-style motion/material commands listed below are **absent** — and crucially, an absent command is **silently ACKed** with `{code:0,"Success"}`, so a success response is **not proof** a command did anything.
+`/control` dispatches on the `payload.cmd` string. The Creator 5 firmware has a dispatch branch for **12 commands**; the 7 AD5X motion/material commands listed below are **absent** — and crucially, an absent command is **silently ACKed** with `{code:0,"Success"}`, so a success response is **not proof** a command did anything.
 
 ### Accepted commands (12)
 
@@ -74,21 +78,23 @@ Unmatched paths return "page not found" (no catch-all handler).
 | `temperatureCtl_cmd` | `platform, rightNozzle, leftNozzle, chamber, nozzles[4]` | Per-tool temps — see [Temperature Control](#temperature-control) |
 | `printerCtl_cmd` | `zAxisCompensation` (float), `speed`, `chamberFan`, `coolingFan` | Partial update; sentinel `-200` |
 | `lightControl_cmd` | `status: open/close` | Chamber LED |
-| `circulateCtl_cmd` | `internal, external: open/close` | Filtration fans (Pro) |
+| `circulateCtl_cmd` | `internal, external: open/close` | Accepted but **does not actuate the fans** on the Pro; the base Creator 5 has no filtration at all. Read TVOC only (Pro) |
 | `jobCtl_cmd` | `action: pause/continue/cancel` | Print job control |
 | `stateCtrl_cmd` | `action` (e.g. `setClearPlatform`) | |
 | `msConfig_cmd` | `{slot, mt, rgb}` | Slot **metadata only** — see note |
 | `calibration_cmd` | leveling / vibration | Cloud/app-originated |
 | `reName_cmd` | `name` | Cloud/app-originated |
-| `streamCtrl_cmd` | camera open/close | Cloud/app-originated |
+| `streamCtrl_cmd` | camera open/close | Cloud/app-originated. **No-op across the whole Creator 5 series** — the stream is always served on :8080 and cannot be gated |
 | `delayClose_cmd` | auto-shutdown + time | Cloud/app-originated |
 | `userProfile_cmd` | account mgmt | Not printer control |
 
 > **`msConfig_cmd`** wire keys are **`{slot, mt, rgb}`** (the `#` is stripped from `rgb`), the same as the AD5X. Do **not** send `materialName` / `materialColor` (those are the internal C++ parameter names, not wire keys). Unlike the AD5X there is **no `ms_cmd`** — the Creator 5 has no slot load/unload command.
 
-### Absent commands (9) — silently no-op
+### Absent commands (7) — silently no-op
 
-`moveCtrl_cmd`, `homingCtrl_cmd`, `extrudeCtrl_cmd`, `ms_cmd`, `ipdMs_cmd`, `clearFan_cmd`, `plateDetectControl_cmd`, `firstLayerDetectControl_cmd`, `errorCodeCtrl_cmd`.
+`moveCtrl_cmd`, `homingCtrl_cmd`, `extrudeCtrl_cmd`, `ms_cmd`, `ipdMs_cmd`, `ipdMsConfig_cmd`, `errorCodeCtrl_cmd`.
+
+These are the commands the AD5X firmware dispatches and the Creator 5 does not.
 
 This means **no axis home/jog/move, no manual extrude, no slot load/unload, and no error-clear command** over the API. These are a permanent limitation short of rooting the printer and using Moonraker directly.
 
@@ -130,10 +136,10 @@ Read back per-tool temperatures from `/detail` `nozzleTemps[4]` / `nozzleTargetT
 
 ## Chamber Heater
 
-The Creator 5 and 5 Pro both have a physically heated chamber (max **80 °C**), and chamber heating is **verified working** on both models.
+Only the **Creator 5 Pro** has a heated chamber (max **80 °C**), and chamber heating is **verified working and API-controllable** on the Pro. The **base Creator 5 has no chamber heater at all**.
 
-- **Set / clear** the target with the `chamber` field of `temperatureCtl_cmd`: a target up to 80 °C to heat, `-100` to turn off, or `-200` to leave unchanged.
-- **Read** the live chamber temperature from `/detail` `chamberTemp`, and the current target from `chamberTargetTemp`.
+- **Creator 5 Pro:** set / clear the target with the `chamber` field of `temperatureCtl_cmd` — a target up to 80 °C to heat, `-100` to turn off, or `-200` to leave unchanged. Read the live temperature from `/detail` `chamberTemp` and the current target from `chamberTargetTemp`.
+- **Base Creator 5:** no heater. `/detail` `chamberTemp` reports the sentinel **`-108`** (no sensor), and the `chamber` control field is silently ACKed with no effect.
 
 ## Print Workflow
 
@@ -204,6 +210,10 @@ The Creator 5 `/detail` is the AD5X schema plus these additions (full live examp
 | `zAxisCompensation` | Current Z-offset |
 
 `matlStationInfo.slotInfos[]` = `{ slotId (1-based), materialName, materialColor (#RRGGBB), hasFilament }`; `currentSlot` / `currentLoadSlot` use **0 = idle** (real slots are 1–4); `slotCnt = 4`.
+
+> **`hasMatlStation` is AD5X-only.** The raw firmware `hasMatlStation` field is **omitted on the Creator 5 Pro** even when the 4-slot station is present. Derive material-station capability from `slotCnt` / `slotInfos`, **never** from `hasMatlStation`.
+>
+> Similarly, the `/product` capability flags (`chamberTempCtrlState`, `lightCtrlState`, `internalFanCtrlState` / `externalFanCtrlState`) are **unreliable** on the Creator 5 — decide features from the model/PID, not these flags.
 
 > **Active toolhead has no confirmed HTTP signal.** The firmware tracks the active extruder internally, but it is not exposed in `/detail` and no `/control` command selects a tool. `matlStationInfo.currentSlot` is an *unconfirmed* candidate proxy — label any UI built on it as "derived," not authoritative.
 
