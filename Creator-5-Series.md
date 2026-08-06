@@ -67,6 +67,38 @@ For the full request/response schema see the endpoint YAML. Available endpoints:
 
 Unmatched paths return "page not found" (no catch-all handler).
 
+> **`/gcodeList` returns file names only** — no per-file metadata and no per-tool material data, unlike the AD5X. This is the single biggest surprise on this printer; see [`/gcodeList` — File Names Only](#gcodelist--file-names-only).
+
+## `/gcodeList` — File Names Only
+
+The Creator 5 answers `/gcodeList` with a bare array of names:
+
+```jsonc
+{
+  "code": 0,
+  "message": "Success",
+  "gcodeList": ["anchor knauf 3.3mf", "dark angels heraldry.3mf", "..."]
+}
+```
+
+There is **no `gcodeListDetail`**. The AD5X — older hardware — returns one, carrying `printingTime`, `totalFilamentWeight`, `useMatlStation`, and the `gcodeToolDatas[]` array that describes each tool's material name and color. The Creator 5 returns none of it.
+
+Live-confirmed on a Creator 5 Pro (firmware 1.9.x, 2026-08-05). It is the printer's behavior, not a parsing artifact: every file on the list comes back as a name and nothing else, including files sliced for the Creator 5 with embedded thumbnails. Thumbnails are unaffected — those come from `/gcodeThumb`, keyed by file name, and work normally.
+
+**Consequences for clients:**
+
+| Want | Creator 5 | AD5X |
+|------|-----------|------|
+| File names | ✅ `/gcodeList` | ✅ `/gcodeList` |
+| Print time / filament weight per file | ❌ not reported | ✅ `gcodeListDetail` |
+| Per-tool material name + color per file | ❌ not reported | ✅ `gcodeToolDatas[]` |
+| Thumbnail per file | ✅ `/gcodeThumb` | ✅ `/gcodeThumb` |
+| Material Station slot contents | ✅ `/detail` → `matlStationInfo` | ✅ `/detail` → `matlStationInfo` |
+
+**Material matching cannot be offered for a file already on a Creator 5.** The printer knows what is loaded in each slot (`/detail`), but will not say what the *file* needs, and both halves are required to map tools to slots. Do not synthesize the missing half — deriving tools from the slot report or the file name produces a mapping the printer never described, which is then sent back to it as fact.
+
+Matching is still possible **at upload time**, where the client parses the `.3mf` itself and supplies `materialMappings` at print-start (see [Print Workflow](#print-workflow)). That is the only supported path on this model.
+
 ## `/control` Command Set
 
 `/control` dispatches on the `payload.cmd` string. The Creator 5 firmware has a dispatch branch for **12 commands**; the 7 AD5X motion/material commands listed below are **absent** — and crucially, an absent command is **silently ACKed** with `{code:0,"Success"}`, so a success response is **not proof** a command did anything.

@@ -564,6 +564,23 @@ Content-Type: application/json
 }
 ```
 
+**Response (Creator 5 / 5 Pro):** identical in shape to the 5M — **file names only**.
+
+```json
+{
+  "code": 0,
+  "message": "Success",
+  "gcodeList": [
+    "anchor knauf 3.3mf",
+    "dark angels heraldry.3mf"
+  ]
+}
+```
+
+> **The AD5X is the only model that returns `gcodeListDetail`.** This is the most common wrong assumption about this endpoint: the Creator 5 series is newer hardware than the AD5X but reports *less* here — no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
+>
+> A client cannot offer material matching for a file already on a Creator 5: `/detail` says what each slot holds, but nothing says what the file needs. Reconstructing the missing half from the slot report or the file name sends the printer a mapping it never described. Matching on that model is possible only at upload, where the client parses the `.3mf` itself and supplies `materialMappings` at print-start. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
+
 ### /gcodeThumb - Get File Thumbnail
 
 Retrieves a thumbnail image for a file stored on the printer.
@@ -593,7 +610,7 @@ Content-Type: application/json
 }
 ```
 
-**Note:** On AD5X printers, use `/gcodeList` which returns extended file details including thumbnail information.
+**Note:** `/gcodeThumb` is how thumbnails are fetched on **every** model, one file at a time — no listing response embeds image data. On the AD5X, `/gcodeList` additionally returns per-file *metadata* (`gcodeListDetail`), but no thumbnails.
 
 ### /printGcode - Print Local File
 

@@ -35,6 +35,8 @@ This document maps API support across FlashForge printer families, showing which
 | `/uploadGcode` | - | - | Yes | Yes | Yes |
 | `/checkCode` | - | - | Yes | Yes | Yes |
 
+"Yes (extended)" on `/gcodeList` means the response adds `gcodeListDetail` — per-file metadata including the per-tool material data (`gcodeToolDatas[]`). **The AD5X is the only model that returns it.** The 5M / 5M Pro return file names only, and so does the newer Creator 5 series (see [below](#creator-5--5-pro-http-only)).
+
 ## HTTP Control Commands
 
 | Command | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
@@ -262,6 +264,22 @@ The firmware implements **12** commands; the **7** AD5X motion/material commands
 | Air Filtration | No | Yes (present, not API-controllable) |
 | TVOC Sensor | No | Yes (read-only) |
 | Door Sensor | No (cosmetic) | Yes |
+
+### File Listing & Material Matching
+
+| Capability | Creator 5 / 5 Pro | AD5X |
+|------------|-------------------|------|
+| `/gcodeList` returns file names | Yes | Yes |
+| `gcodeListDetail` (per-file metadata) | **No** | Yes |
+| Per-tool material data (`gcodeToolDatas[]`) | **No** | Yes |
+| Per-file thumbnail (`/gcodeThumb`) | Yes | Yes |
+| Material Station slot contents (`/detail`) | Yes | Yes |
+| Material matching for a file **already on the printer** | **Not possible** | Yes |
+| Material matching **at upload** (client parses the 3mf) | Yes | Yes |
+
+The Creator 5 reports **file names only** — no print time, filament weight, or per-tool materials — where the older AD5X returns a full `gcodeListDetail`. Live-confirmed on a Creator 5 Pro (2026-08-05).
+
+Matching a file already on the printer needs both halves: what the file requires and what the slots hold. The Creator 5 reports the second but not the first, so the dialog cannot be offered. Do not reconstruct the missing half from the slot report or the file name — that sends the printer a mapping it never described. See [Creator 5 Series → `/gcodeList`](Creator-5-Series#gcodelist--file-names-only).
 
 ### Print Job Parameters
 
