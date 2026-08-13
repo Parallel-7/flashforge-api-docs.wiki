@@ -1,6 +1,6 @@
 # State Machines
 
-FlashForge printers use different internal state models depending on the firmware generation. This document maps these states to a unified client model for consistent application behavior across all printer families.
+FlashForge printers use different internal state models depending on the firmware generation. This document maps these states to a unified client model. The model gives applications consistent behavior across all printer families.
 
 ## Overview
 
@@ -41,6 +41,8 @@ Applications should normalize printer status into these high-level states for co
 | Heating | `heating` | PRINTING | Pre-print heating phase |
 | Pausing | `pausing` | PRINTING | Transition to paused |
 | Calibration | `calibrate_doing` | BUSY | Calibration in progress |
+
+> **Print time and ETA:** the firmware freezes `estimatedTime` while the printer is paused, heating, or in an error state. Derive a completion time only when `status` is printing. See [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
 
 ### Important Quirks
 
@@ -242,7 +244,7 @@ If an unrecognized state is encountered:
 
 ### Cross-Family Compatibility
 
-When building applications that support multiple printer families:
+When you build applications that support multiple printer families:
 
 1. Always normalize to the Unified Client Model
 2. Handle both modern and legacy state sources

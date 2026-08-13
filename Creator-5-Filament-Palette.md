@@ -1,8 +1,8 @@
 # Creator 5 Filament Palette
 
-The Creator 5 / 5 Pro ships with its **own** 24-color filament palette and a 21-material list, which differs from the AD5X. This page documents those values for clients that snap user-entered colors/materials to the printer's known set (e.g. the [`msConfig_cmd`](Creator-5-Series#control-command-set) slot-metadata command).
+The Creator 5 / 5 Pro ships with its **own** 24-color filament palette and a 21-material list, which differs from the AD5X. This page documents those values. Clients use them to map user-entered colors and materials to the printer's known set. One example is the [`msConfig_cmd`](Creator-5-Series#control-command-set) slot-metadata command.
 
-> **The Creator 5 does _not_ reuse the AD5X palette.** The hue progression is the same position-for-position, but almost every swatch differs by a few RGB units (e.g. AD5X "Blue" `#45A8F9` vs Creator 5 "Blue" `#4CAAF8`). Matching a Creator 5 color against the AD5X palette will snap to slightly-wrong values. Use the values below.
+> **The Creator 5 does _not_ reuse the AD5X palette.** The hue progression is the same position-for-position, but almost every swatch differs by a few RGB units (e.g. AD5X "Blue" `#45A8F9` vs Creator 5 "Blue" `#4CAAF8`). If you match a Creator 5 color against the AD5X palette, the result will be slightly wrong. Use the values below.
 
 ## 24-Color Palette 
 

@@ -51,7 +51,7 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 
 - Invalid `serialNumber`
 - Invalid `checkCode`
-- Check code has been changed on the printer
+- The check code on the printer changed.
 
 **Resolution:** Verify credentials in printer settings menu.
 
@@ -69,13 +69,13 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 **Causes:**
 
 - Another operation is in progress
-- Printer is performing internal task
+- The printer performs an internal task.
 
 **Resolution:** Wait and retry the operation.
 
 ## IFS Error Codes (AD5X Only)
 
-These errors appear in `/detail` responses or blocking dialogs when using the Material Station (Intelligent Filament System).
+These errors appear in `/detail` responses or in blocking dialogs when you use the Material Station (Intelligent Filament System).
 
 ### Feeding Errors
 
@@ -115,7 +115,7 @@ Legacy TCP commands (port 8899) return plain text error messages.
 | CMD M601 Received. Control Failed. | Session request rejected |
 | Error: have been connected | Session already active (M601) |
 
-**Resolution:** Wait for existing session to timeout or ensure `M602` was sent before reconnecting.
+**Resolution:** Wait for the existing session to time out, or send `M602` before you reconnect.
 
 ### File Upload Errors
 
@@ -198,7 +198,7 @@ For long-running operations:
 
 - Use appropriate timeouts (30-60 seconds for most operations)
 - Implement progress polling for file uploads
-- Handle network disconnections gracefully
+- Reconnect and retry requests when the network disconnects.
 
 ### IFS-Specific Handling
 

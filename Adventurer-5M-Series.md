@@ -51,7 +51,7 @@ See [Authentication](Authentication) for complete details.
 
 ## Control Commands
 
-The `/control` endpoint accepts various command payloads.
+The `/control` endpoint accepts payloads for LEDs, jobs, temperatures, print settings, and calibration.
 
 ### Standard Commands
 
@@ -66,8 +66,8 @@ The `/control` endpoint accepts various command payloads.
 | `delayClose_cmd` | Auto shutdown | automaticShutdown: "open"/"close", shutdownAfterTime: int (minutes) |
 | `calibration_cmd` | Calibration | Various |
 
-**Note:** `temperatureCtl_cmd` is accepted by the firmware over HTTP, but on the base Adventurer 5M, nozzle/bed temperatures are typically driven over TCP via M-codes (M104/M140); reserve `temperatureCtl_cmd` for HTTP-only models.
-**Note:** For `printerCtl_cmd`, `chamberFan` and `coolingFan` are fan-speed percentages where the sentinel `-200` means "no change" (omit the field or send `-200` to leave a fan unchanged). `coolingLeftFan` targets the left part-cooling fan on dual-fan setups (e.g. 5M Pro / AD5X); single-fan machines ignore it.
+**Note:** The firmware accepts `temperatureCtl_cmd` over HTTP. On the base Adventurer 5M, nozzle/bed temperatures are typically set over TCP via M-codes (M104/M140). Reserve `temperatureCtl_cmd` for HTTP-only models.
+**Note:** For `printerCtl_cmd`, `chamberFan` and `coolingFan` are fan-speed percentages. The sentinel `-200` means "no change": omit the field or send `-200` to leave a fan unchanged. `coolingLeftFan` targets the left part-cooling fan on dual-fan setups (e.g. 5M Pro / AD5X). Single-fan machines ignore it.
 
 ### Example: Pause Print
 
@@ -167,7 +167,7 @@ Content-Type: application/json
 
 **Detecting Capabilities — the reliable approach:**
 
-The `/product` `*CtrlState` flags (`internalFanCtrlState`, `externalFanCtrlState`, `lightCtrlState`, `chamberTempCtrlState`, etc.) are **not a reliable** source of truth for which hardware is present. Across models and firmware versions FlashForge firmware may report `1` for absent hardware (over-report) or `0` for hardware that is actually present (under-report). Do **not** use them to decide whether a feature exists.
+The `/product` `*CtrlState` flags (`internalFanCtrlState`, `externalFanCtrlState`, `lightCtrlState`, `chamberTempCtrlState`, etc.) are **not a reliable** source of truth for which hardware is present. If hardware is absent, FlashForge firmware may report `1` (over-report). If hardware is present, the firmware may report `0` (under-report). This varies across models and firmware versions. Do **not** use them to decide whether a feature exists.
 
 Use this approach instead:
 
@@ -212,7 +212,7 @@ levelingBeforePrint: "true"
 
 ### Print Local File
 
-The request body format changed at firmware **3.1.3**. Firmware 3.1.3 and newer (including 3.2.7, which these specs target) **requires** the extended body — sending the legacy minimal body will be rejected or misbehave on 3.1.3+. Send the request body that matches the printer's firmware version.
+The request body format changed at firmware **3.1.3**. Firmware 3.1.3 and newer (including 3.2.7, which these specs target) **requires** the extended body. If you send the legacy minimal body on 3.1.3+, the printer rejects it or behaves incorrectly. Send the request body that matches the printer's firmware version.
 
 **Pre-3.1.3 (legacy) — minimal body:**
 
@@ -313,6 +313,8 @@ Use TCP only when HTTP is insufficient:
 |-------|------|-------------|
 | status | string | Machine state |
 | printProgress | float | Progress (0.0-1.0) |
+| estimatedTime | float | Remaining print time, seconds (countdown). See [Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration). |
+| printDuration | int | Elapsed print time for this job, seconds. See [Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration). |
 | printLayer | int | Current layer |
 | printFileName | string | Active file name |
 | platTemp | float | Bed temperature |

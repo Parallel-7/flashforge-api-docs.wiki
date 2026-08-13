@@ -1,6 +1,6 @@
 # Adventurer 4 Series
 
-The Adventurer 4 series comprises the **Adventurer 4 Pro** and **Adventurer 4 Lite**. Both are TCP-only printers with no HTTP REST API, sharing an identical 33-command TCP protocol on port 8899.
+The Adventurer 4 series comprises the **Adventurer 4 Pro** and **Adventurer 4 Lite**. Both are TCP-only printers with no HTTP REST API. They share an identical 33-command TCP protocol on port 8899.
 
 ## Overview
 
@@ -183,4 +183,4 @@ See [State Machines](State-Machines) for the unified state model across all prin
 
 Despite the presence of `libmicrohttpd` in the Adventurer 4 firmware, **no HTTP API is exposed on port 8898**. The library exists in the system libraries but is not used by the printer application. The TCP protocol on port 8899 is the only control interface available.
 
-This has been confirmed through testing on both Pro and Lite models.
+Tests on both Pro and Lite models confirmed this.

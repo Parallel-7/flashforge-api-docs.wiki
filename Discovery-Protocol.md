@@ -1,6 +1,6 @@
 # Discovery Protocol
 
-FlashForge printers use UDP-based discovery protocols to announce their presence on the network. A robust client implementation must handle both modern and legacy protocols to support the full printer fleet.
+FlashForge printers use UDP-based discovery protocols to announce their presence on the network. A client implementation must handle both modern and legacy protocols to support the full printer fleet.
 
 ## Protocol Overview
 
@@ -47,7 +47,7 @@ Total Size: **276 bytes (0x114)** (Big Endian)
 
 ### Detection Logic
 
-Packets with length >= 196 bytes (0xC4) should be parsed as modern protocol.
+If a packet is 196 bytes (0xC4) or longer, parse it as the modern protocol.
 
 ## Legacy Protocol (Adventurer 3 / 4 Pro)
 
@@ -78,7 +78,7 @@ Total Size: **140 bytes** (Big Endian)
 
 ### Detection Logic
 
-Packets with length == 140 bytes should be parsed as legacy protocol.
+If a packet is exactly 140 bytes, parse it as the legacy protocol.
 
 ### Important Limitation
 
@@ -137,7 +137,7 @@ For legacy printers, initiate a TCP connection to retrieve the serial number.
 ### No Responses Received
 
 1. Verify the printer is powered on and connected to the network
-2. Check firewall settings allow UDP traffic on discovery ports
+2. Check that firewall settings allow UDP traffic on the discovery ports
 3. Ensure your computer is on the same network segment as the printer
 4. Try direct IP connection if discovery fails
 

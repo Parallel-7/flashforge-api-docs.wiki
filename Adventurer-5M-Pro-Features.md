@@ -15,7 +15,7 @@ The 5M Pro model includes exclusive hardware features not present in the base 5M
 
 ## Camera Subsystem
 
-The 5M Pro includes a built-in USB camera for monitoring prints.
+The 5M Pro includes a built-in USB camera. Use it to monitor prints.
 
 ### Camera Specifications
 
@@ -104,7 +104,7 @@ These are used for timelapse and cloud features.
 
 ## Air Filtration System
 
-The 5M Pro features a dual-fan air management system for filtration and ventilation.
+The 5M Pro includes a dual-fan air management system for filtration and ventilation.
 
 ### Fan Configuration
 
@@ -149,7 +149,7 @@ Content-Type: application/json
   "external": "close"
 }
 ```
-Use for filtering VOCs and particles while printing materials like ABS.
+Use it to filter VOCs and particles during prints with materials like ABS.
 
 **External Exhaust (Ventilation):**
 ```json
@@ -213,11 +213,11 @@ TVOC is reported in the `/detail` response:
 | 2-3 | Moderate | Consider ventilation |
 | 4+ | High | Enable filtration, check ventilation |
 
-**Note:** TVOC readings are most relevant when printing materials that emit VOCs (ABS, ASA, etc.).
+**Note:** TVOC readings are most relevant during prints with materials that emit VOCs (ABS, ASA, etc.).
 
 ## LED Control
 
-The 5M Pro has factory-installed chamber LEDs.
+The 5M Pro includes factory-installed chamber LEDs.
 
 ### LED Control Command
 
@@ -288,7 +288,7 @@ Look for:
 }
 ```
 
-Filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR). Note that the `/product` CtrlState flags are **not reliable** across models/firmware — FlashForge firmware may report `1` for absent hardware or `0` for present hardware — so even a matching pair is only a hint, not authoritative. Prefer the `pid` method above; see [Feature Detection](Adventurer-5M-Series#feature-detection) for full guidance.
+Filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR). The `/product` CtrlState flags are **not reliable** across models and firmware. If hardware is absent, FlashForge firmware may report `1`. If hardware is present, the firmware may report `0`. Even a matching pair is only a hint, not authoritative. Prefer the `pid` method above. See [Feature Detection](Adventurer-5M-Series#feature-detection) for full guidance.
 
 ### Method 3: Check /detail — feature fields
 

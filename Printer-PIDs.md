@@ -1,6 +1,6 @@
 # Printer PIDs (Product IDs)
 
-Every FlashForge printer exposes a **Product ID (`pid`)** via the `/detail` HTTP endpoint (and the TCP `M115` handshake), all known printers share the vendor ID `0x2B71`
+Every FlashForge printer exposes a **Product ID (`pid`)** via the `/detail` HTTP endpoint (and the TCP `M115` handshake). All known printers share the vendor ID `0x2B71`.
 
 ## PID reference table
 
@@ -30,6 +30,6 @@ All known FlashForge printer PIDs, sorted numerically by decimal PID.
 | `0x0028` | 40 | Creator 5 | creator | 5 | klipper (MIPS) | 256x256x256 | 4 | camera, touchscreen | CoreXY tool-changer, 4 heads; HTTP-only (no TCP 8899); VoxelShare-only firmware |
 | `0x0029` | 41 | Creator 5 Pro | creator | 5 | klipper (MIPS) | 256x256x256 | 4 | camera, filtration, touchscreen | CoreXY tool-changer, 4 heads; HTTP-only (no TCP 8899); VoxelShare-only firmware |
 
-> † Platform marked **ARM** is inferred (the source only records an explicit platform for some PIDs); FlashForge documents all PIDs below `0x0020` as ARM-based.
+> † A platform marked **ARM** is inferred. The source records an explicit platform only for some PIDs. FlashForge documents all PIDs below `0x0020` as ARM-based.
 
 **Key model constants:** `35` = Adventurer 5M · `36` = Adventurer 5M Pro · `38` = Adventurer 5X (AD5X) · `40` = Creator 5 · `41` = Creator 5 Pro.

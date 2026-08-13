@@ -11,7 +11,7 @@ This reference covers standard RepRap M-codes and proprietary FlashForge extensi
 | M17 | Enable Steppers | None | Enable all stepper motors |
 | M18 | Disable Steppers | None | Disable all stepper motors |
 
-**Warning (M18):** Disabling steppers may cause the Z-axis to drop due to gravity.
+**Warning (M18):** If you disable the steppers, the Z-axis may drop due to gravity.
 
 ### Job Control
 
@@ -53,7 +53,7 @@ ok
 
 #### M26 - Stop Print
 
-**Important:** After stopping via TCP, the printer will not be controllable until the cancelled job dialog is manually cleared from the printer's screen.
+**Important:** After you stop a job over TCP, you cannot control the printer. Clear the cancelled job dialog from the screen to restore control.
 
 **Modern Printers (5M/AD5X):** The HTTP API provides a way to programmatically clear the stopped state using `stateCtrl_cmd`:
 
@@ -79,11 +79,11 @@ This dismisses the on-screen dialog and returns the printer to a controllable st
 
 | Code | Function | Parameters | Description |
 |------|----------|------------|-------------|
-| M27 | Report Status | None | Get print job progress |
-| M105 | Get Temperatures | None | Get current/target temps |
-| M114 | Get Position | None | Get current XYZE position |
-| M115 | Get Firmware Info | None | Get printer details |
-| M119 | Endstop Status | None | Get endstops and status |
+| M27 | Report Status | None | Returns print job progress |
+| M105 | Get Temperatures | None | Returns current/target temps |
+| M114 | Get Position | None | Returns current XYZE position |
+| M115 | Get Firmware Info | None | Returns printer details |
+| M119 | Endstop Status | None | Returns endstops and status |
 
 #### M115 - Get Firmware Info
 
@@ -210,7 +210,7 @@ ok
 |------|----------|------------|-------------|
 | M112 | Emergency Stop | None | Immediate halt |
 
-**Warning:** M112 causes an immediate halt of all operations. On some printers, axes are homed and heaters are turned off. The print job cannot be recovered after triggering M112.
+**Warning:** M112 causes an immediate halt of all operations. On some printers, axes are homed and heaters are turned off. The print job cannot be recovered after you trigger M112.
 
 ## Proprietary FlashForge M-Codes
 
@@ -264,7 +264,7 @@ ok
 |------|----------|------------|-------------|
 | M610 | Rename Printer | <name> | Set printer display name |
 
-**Warning:** Triggers network service restart, briefly dropping the connection.
+**Warning:** It triggers a network service restart and briefly drops the connection.
 
 ### Calibration
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The FlashForge AD5X runs an Ingenic X2600 MIPS32 SoC with a nearly unmodified Ingenic BSP. SSH (Dropbear) is pre-installed and running at boot on port 22. Gaining persistent root SSH requires only setting a known password via the USB firmware update mechanism.
+The FlashForge AD5X runs an Ingenic X2600 MIPS32 SoC with a nearly unmodified Ingenic BSP. SSH (Dropbear) is pre-installed and running at boot on port 22. To gain persistent root SSH, set a known password via the USB firmware update mechanism.
 
 ## USB Update Mechanism
 
@@ -30,7 +30,7 @@ The init script validates `$1` = `AD5X` and `$2` = `0026`. This check is bypasse
 
 On first boot, the base `/etc` from squashfs is copied to `/usr/prog/etc` on the writable eMMC partition. On subsequent boots, `/usr/prog/etc` is bind-mounted over `/etc`.
 
-The init script runs **before** the bind-mount, so to persist changes (such as a password hash), the script must write directly to `/usr/prog/etc/shadow` rather than `/etc/shadow`.
+The init script runs **before** the bind-mount. To persist changes (such as a password hash), write directly to `/usr/prog/etc/shadow`. Do not write to `/etc/shadow`.
 
 ## SSH Access
 
@@ -69,7 +69,7 @@ $5$KhwuLl6Kl87mS$LR7.nXCmkqp1sqjGhKQ0QDLxj94pWu6Vq1L0OPB0zKC
 | USB PID | 0xD002 |
 | Manufacturer String | "ingenic" |
 
-ADB is started by the `S90adb` init script and runs as root over USB. However, `app_startup.sh` kills the ADB daemon before launching the printer application. To make ADB persistent, patch `app_startup.sh` to remove the `killall adbd` line.
+ADB is started by the `S90adb` init script and runs as root over USB. However, `app_startup.sh` kills the ADB daemon before it launches the printer application. To make ADB persistent, patch `app_startup.sh` to remove the `killall adbd` line.
 
 ### USB Gadget Variants
 

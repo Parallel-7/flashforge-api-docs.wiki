@@ -1,6 +1,6 @@
 # Adventurer 5M Maintenance Console
 
-> **Note:** These features are accessible ONLY via the printer's touchscreen UI, not through any network API.
+> **Note:** You can access these features ONLY via the printer's touchscreen UI, not via any network API.
 
 ## Access
 

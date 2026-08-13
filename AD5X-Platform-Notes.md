@@ -1,6 +1,6 @@
 # AD5X Platform Notes
 
-Findings from extracting and analyzing the base rootfs (`rootfs.squashfs` from `kernel-1.1.4`). The same squashfs ships in both 1.1.7 and 1.2.1 firmware releases.
+These findings come from extraction and analysis of the base rootfs (`rootfs.squashfs` from `kernel-1.1.4`). The same squashfs ships in both 1.1.7 and 1.2.1 firmware releases.
 
 ## SoC — Ingenic X2600
 
@@ -23,7 +23,7 @@ The rootfs is the Ingenic X2600 SDK reference OS shipped largely intact:
 
 ## Hardware (Factory Test Suite)
 
-The `S99factory_test_shell` init script contains a factory QA suite confirming this hardware:
+The `S99factory_test_shell` init script contains a factory QA suite that confirms this hardware:
 
 | Component | Test Function | Notes |
 |-----------|---------------|-------|

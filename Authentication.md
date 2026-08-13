@@ -1,6 +1,6 @@
 # Authentication
 
-FlashForge printers use different authentication models depending on the printer series and protocol being used.
+FlashForge printers use different authentication models. The model depends on the printer series and the protocol.
 
 ## Authentication Models Overview
 
@@ -29,7 +29,7 @@ Modern printers use a static shared secret authentication model for the HTTP RES
 
 1. Navigate to the printer's Settings menu on the LCD display
 2. Look for "Network", "About", or "Device Info" section
-3. Find the Serial Number (typically starts with "SN" followed by model identifier)
+3. Find the Serial Number (it typically starts with "SN" and includes the model identifier).
 4. Find the Check Code (typically a 4-5 digit numeric code)
 
 ### Authentication Methods

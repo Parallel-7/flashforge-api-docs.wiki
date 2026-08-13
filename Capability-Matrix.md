@@ -1,6 +1,6 @@
 # Capability Matrix
 
-This document maps API support across FlashForge printer families, showing which endpoints, commands, and features are available on each model.
+This document maps API support across FlashForge printer families. It shows which endpoints, commands, and features each model provides.
 
 ## Printer Family Overview
 
@@ -172,9 +172,13 @@ This document maps API support across FlashForge printer families, showing which
 |-------|-----|--------|------|
 | status | Yes | Yes | Yes |
 | printProgress | Yes | Yes | Yes |
+| estimatedTime | Yes | Yes | Yes |
+| printDuration | Yes | Yes | Yes |
 | temperatures | Yes | Yes | Yes |
 | firmwareVersion | Yes | Yes | Yes |
 | lightStatus | Yes | Yes | Yes |
+
+> `estimatedTime` (remaining) and `printDuration` (elapsed) are supported on all three families. Their semantics and ETA derivation are documented in [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
 
 ### 5M Pro Exclusive Fields
 
@@ -218,7 +222,7 @@ This document maps API support across FlashForge printer families, showing which
 
 ## Creator 5 / 5 Pro (HTTP-Only)
 
-The Creator 5 series is a 4-head CoreXY tool-changer that does **not** fit the columns above: it has **no TCP command server (8899)** and a distinct `/control` command set, so it is documented separately here. See **[Creator 5 Series](Creator-5-Series)** for full detail.
+The Creator 5 series is a 4-head CoreXY tool-changer. It does **not** fit the columns above. It includes **no TCP command server (8899)** and uses a distinct `/control` command set, so this wiki documents it separately. See **[Creator 5 Series](Creator-5-Series)** for full detail.
 
 ### Protocol Support
 
@@ -232,7 +236,7 @@ The Creator 5 series is a 4-head CoreXY tool-changer that does **not** fit the c
 
 ### HTTP `/control` Commands
 
-The firmware implements **12** commands; the **7** AD5X motion/material commands are **absent** (and an absent command is silently ACKed with `{code:0}` — not a real success).
+The firmware implements **12** commands. The **7** AD5X motion/material commands are **absent**. The printer silently ACKs an absent command with `{code:0}`, which is not a real success.
 
 | Command | Creator 5 | Notes |
 |---------|-----------|-------|
@@ -249,8 +253,8 @@ The firmware implements **12** commands; the **7** AD5X motion/material commands
 | `moveCtrl_cmd` / `homingCtrl_cmd` / `extrudeCtrl_cmd` | **No** | no axis jog/home/extrude |
 | `errorCodeCtrl_cmd` | **No** | no error-clear command |
 
-*Accepted and ACKed, but does not actuate the filtration fans on the Pro; the base Creator 5 has no filtration hardware at all (TVOC is read-only, Pro only)
-†`streamCtrl_cmd` is accepted but a **no-op across the whole Creator 5 series** — the MJPEG stream is always served on :8080 and cannot be started or stopped via the API
+*Accepted and ACKed, but does not actuate the filtration fans on the Pro. The base Creator 5 includes no filtration hardware at all. (TVOC is read-only, Pro only.)
+†`streamCtrl_cmd` is accepted but is a **no-op across the whole Creator 5 series**. The MJPEG stream is always served on :8080. The API cannot start or stop it.
 
 ### Hardware Features
 
@@ -277,7 +281,7 @@ The firmware implements **12** commands; the **7** AD5X motion/material commands
 | Material matching for a file **already on the printer** | **Not possible** | Yes |
 | Material matching **at upload** (client parses the 3mf) | Yes | Yes |
 
-The Creator 5 reports **file names only** — no print time, filament weight, or per-tool materials — where the older AD5X returns a full `gcodeListDetail`. Live-confirmed on a Creator 5 Pro (2026-08-05).
+The Creator 5 reports **file names only**. It omits print time, filament weight, and per-tool materials. The older AD5X returns a full `gcodeListDetail` instead. Live-confirmed on a Creator 5 Pro (2026-08-05).
 
 Matching a file already on the printer needs both halves: what the file requires and what the slots hold. The Creator 5 reports the second but not the first, so the dialog cannot be offered. Do not reconstruct the missing half from the slot report or the file name — that sends the printer a mapping it never described. See [Creator 5 Series → `/gcodeList`](Creator-5-Series#gcodelist--file-names-only).
 

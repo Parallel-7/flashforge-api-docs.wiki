@@ -1,6 +1,6 @@
 # Adventurer 3 Series
 
-The Adventurer 3 series represents FlashForge's legacy printer lineup, using a TCP-only control protocol with no HTTP REST API.
+The Adventurer 3 series represents FlashForge's legacy printer lineup. It uses a TCP-only control protocol and has no HTTP REST API.
 
 ## Protocol Architecture
 
@@ -43,7 +43,7 @@ The Adventurer 3 series includes four models sharing an identical TCP protocol (
 
 ## Command Protocol
 
-All control is via TCP port 8899 using text-based G/M codes prefixed with `~`.
+All control goes through TCP port 8899. The printer uses text-based G/M codes prefixed with `~`.
 
 ### Connection Sequence
 
@@ -109,7 +109,7 @@ All control is via TCP port 8899 using text-based G/M codes prefixed with `~`.
 | `~M144` | LED on (avoid - EEPROM wear) |
 | `~M145` | LED off (avoid - EEPROM wear) |
 
-**Recommendation:** Always use `M146` for LED control. M144/M145 write to EEPROM and should be avoided for frequent use.
+**Recommendation:** Always use `M146` for LED control. Avoid M144/M145 for frequent use. They write to EEPROM.
 
 ### File Operations
 

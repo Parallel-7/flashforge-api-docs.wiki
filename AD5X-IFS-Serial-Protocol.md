@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Intelligent Filament Station (IFS) on the AD5X communicates with the main printer controller via a dedicated UART serial connection. This document details the hardware interface and complete command protocol documented through firmware analysis and testing (firmware v1.2.1).
+The Intelligent Filament Station (IFS) on the AD5X communicates with the main printer controller via a dedicated UART serial connection. This document describes the hardware interface and the complete command protocol. The findings come from firmware analysis and testing (firmware v1.2.1).
 
 ## Hardware Interface
 
@@ -32,7 +32,7 @@ Unload filament from a specific slot via the FourToOne calibration panel. Perfor
 **Operation Flow:**
 1. Call `checkCrotchCutting(slotId)` to cut filament at junction
 2. Send `F10 C<slotId> L1000 S<speed>`
-3. Poll `F13` field 3 until it equals 5 (complete), sleeping 1s between polls
+3. Poll `F13` field 3 until it equals 5 (complete). Wait 1 second between polls
 
 ### F11 — Load/Unload Filament
 
@@ -120,7 +120,7 @@ Per-slot bits for odometer roller movement. If the bit for the active channel is
 
 ### F15 — Continue/Retry Operation
 
-Sent when F13 field 3 returns 0x7F during load, unload, or cut operations. After sending F15, the original command (F11/F24/F39) is re-sent to retry.
+Sent when F13 field 3 returns 0x7F during load, unload, or cut operations. After you send F15, resend the original command (F11/F24/F39) to retry.
 
 **Format:** `F15` or `F15 C`
 

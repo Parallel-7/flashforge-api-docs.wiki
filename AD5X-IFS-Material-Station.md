@@ -1,6 +1,6 @@
 # Intelligent Filament Station (IFS)
 
-The AD5X features an Intelligent Filament Station (IFS) that enables multi-color and multi-material printing through a 4-slot material management system. This document is the comprehensive reference for all IFS operations.
+The AD5X includes an Intelligent Filament Station (IFS) that enables multi-color and multi-material printing through a 4-slot material management system. This document is the comprehensive reference for all IFS operations.
 
 For a general AD5X overview, see [AD5X README](AD5X).
 
@@ -83,7 +83,7 @@ Content-Type: application/json
 
 | Field | Type | Description |
 |-------|------|-------------|
-| currentLoadSlot | int | Slot currently being loaded (0 if none active) |
+| currentLoadSlot | int | Slot for the current load operation (0 if none active) |
 | currentSlot | int | Slot currently active/printing (1-4, or 0 if none) |
 | slotCnt | int | Total number of slots (always 4 on AD5X; hardcoded in firmware) |
 | stateAction | int | Operation mode — which operation is active (see State Codes) |
@@ -105,11 +105,11 @@ Content-Type: application/json
 | Code | Description |
 |------|-------------|
 | 0 | Idle — no operation in progress |
-| 1 | Load — filament being loaded from slot into the extruder |
-| 2 | Unload — filament being retracted from the extruder to the slot |
-| 3 | Cancel — operation being canceled |
+| 1 | Load — the printer loads filament from the slot into the extruder |
+| 2 | Unload — the printer retracts filament from the extruder to the slot |
+| 3 | Cancel — the printer cancels the current operation |
 
-> `stateAction` mirrors the `ms_cmd` `action` argument shifted by +1 (because 0 is reserved for idle): `action: 0` (load) → `stateAction: 1`, `action: 1` (unload) → `stateAction: 2`, `action: 2` (cancel) → `stateAction: 3`. This +1 correspondence with the command you sent is the recommended way to confirm a requested operation has actually started.
+> `stateAction` equals the `ms_cmd` `action` argument plus 1. The value 0 is reserved for idle. The mappings are: `action: 0` (load) → `stateAction: 1`, `action: 1` (unload) → `stateAction: 2`, `action: 2` (cancel) → `stateAction: 3`. This +1 offset is the recommended way to confirm that the requested operation started.
 
 **`stateStep` — progress step within the active operation:**
 
@@ -122,7 +122,7 @@ Content-Type: application/json
 | 5 | Unload — step 3 |
 | 6 | Complete |
 
-> The step counter is global across operation types (not per-operation), which is why load uses 2/3 and unload uses 4/5 rather than both starting at 1. Step 6 (Complete) followed by `stateAction` returning to 0 marks the end of an operation.
+> The step counter is global across operation types, not per-operation. Load uses steps 2 and 3, and unload uses steps 4 and 5. Neither operation starts at step 1. Step 6 (Complete) marks the end of an operation. After step 6, `stateAction` returns to 0.
 
 ## Slot Configuration Commands {#slot-configuration-commands}
 
@@ -676,7 +676,7 @@ Content-Type: application/json
 
 ### errorCodeCtrl_cmd - Error Management
 
-Clears an active error. The firmware reads **both** `action` and `errorCode`. The error is only cleared when `action` is exactly `"clearErrorCode"` **and** `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the error dialog is closed and the error code is reset; otherwise the command is a no-op.
+Clears an active error. The firmware reads **both** `action` and `errorCode`. The firmware clears the error only when `action` is exactly `"clearErrorCode"` and `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the firmware closes the error dialog and resets the error code. Otherwise, the command does nothing.
 
 ```http
 POST http://10.0.0.42:8898/control

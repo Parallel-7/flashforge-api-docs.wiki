@@ -84,7 +84,7 @@ Content-Type: application/json
 
 **Response:**
 
-```json
+```jsonc
 {
   "code": 0,
   "message": "Success",
@@ -105,7 +105,7 @@ Content-Type: application/json
     "estimatedLeftWeight": 0,
     "estimatedRightLen": 12500,
     "estimatedRightWeight": 35.5,
-    "estimatedTime": 3600,
+    "estimatedTime": 3600,  // REMAINING print time, seconds (countdown). 0.0 when idle. See "Print Time Fields" below.
     "externalFanStatus": "open",
     "fillAmount": 20,
     "firmwareVersion": "v3.1.3",
@@ -126,7 +126,7 @@ Content-Type: application/json
     "platTargetTemp": 60,
     "platTemp": 58,
     "polarRegisterCode": "IJKLMNOP",
-    "printDuration": 1800,
+    "printDuration": 1800,  // ELAPSED print time for this job, seconds. 0 when idle. See "Print Time Fields" below.
     "printFileName": "Benchy.gcode",
     "printFileThumbUrl": "http://10.0.0.43:8898/thumb/Benchy.gcode",
     "printLayer": 50,
@@ -152,6 +152,8 @@ Content-Type: application/json
 | printProgress | float | Print progress ratio (0.0 - 1.0). **Note: This value is a ratio (0.0–1.0), not a percentage. Multiply by 100 to get a percentage.** |
 | printLayer | int | Current print layer |
 | targetPrintLayer | int | Total layers in print |
+| estimatedTime | float | Print time **remaining**, in seconds (countdown; firmware-derived from progress). `0.0` when idle. See [Print Time Fields](#print-time-fields-estimatedtime-and-printduration). |
+| printDuration | int | **Elapsed** print time for the current job, in seconds. `0` when idle. See [Print Time Fields](#print-time-fields-estimatedtime-and-printduration). |
 | platTemp | float | Current bed temperature (C) |
 | platTargetTemp | float | Target bed temperature (C) |
 | leftTemp / rightTemp | float | Current extruder temperature(s) (C) |
@@ -162,9 +164,45 @@ Content-Type: application/json
 | pid | int | Product ID — canonical model identifier. Firmware reports it as a **hex string** (parse base-16). 35 = 5M, 36 = 5M Pro, 38 = AD5X. Most reliable model detector; see [Printer PIDs](Printer-PIDs). |
 | tvoc | int | TVOC level (5M Pro only) |
 
+### Print Time Fields: `estimatedTime` and `printDuration`
+
+The `/detail` response carries two print-time fields. Each field has one meaning. Do not mix them.
+
+| Field | Type | Unit | Direction | Meaning | When idle |
+|-------|------|------|-----------|---------|-----------|
+| `estimatedTime` | float / double | seconds | counts down | Print time **remaining**. The firmware computes it from progress data. | `0.0` |
+| `printDuration` | int | seconds | counts up | **Elapsed** print time for the current job. | `0` |
+
+#### Recommended derivations (correct formulas)
+
+- **Remaining time:** use `estimatedTime` directly. Do **not** subtract `printDuration`. `estimatedTime` is already the remaining value.
+- **Absolute completion time:** `now() + estimatedTime`. This value is valid **only while the print is advancing**. Gate it on `status` = printing (see [State Machines](State-Machines)).
+- **Best practice:** consume the API library's pre-computed, already-gated `completion_time` / `CompletionTime` field. Do not recompute it locally.
+
+When the printer is paused, heating, or in an error state, the firmware **freezes** `estimatedTime`. If you recompute `now() + estimatedTime` on every poll, the completion time recedes minute by minute while the print stays paused.
+
+#### Common pitfalls (anti-patterns)
+
+- ❌ `remaining = estimatedTime - printDuration` — **double-counts**. `estimatedTime` is already the remaining value. (This exact bug existed in two frontends.)
+- ❌ Recompute `completion_time = now() + estimatedTime` on every poll **without a printing-state gate**. The result recedes while the print is paused.
+- ❌ Treat `printDuration` as a total or as a remaining value. It is neither. It is the elapsed counter.
+- ✅ Gate every ETA computation on `status` = printing, or use the library `completion_time` / `CompletionTime` field directly.
+
+#### Do not confuse these fields with static per-file estimates
+
+Three different fields carry a time value. They are not interchangeable.
+
+| Field | Where it appears | What it means |
+|-------|------------------|---------------|
+| `estimatedTime` | live `/detail` | Remaining print time (countdown). Live value. |
+| `printingTime` | `GcodeFileEntry` in `/gcodeList` (AD5X) | Static slicer estimate for one file. Not live. |
+| `estimateTime` | per-file cloud-sync field (note: no `d`) | Static total estimate for one file. Not live. |
+
+`printProgress` (progress ratio, 0.0-1.0), `cumulativePrintTime` (lifetime total), and `printLayer` / `targetPrintLayer` (layer progress) are separate fields. They do not depend on `estimatedTime` or `printDuration`.
+
 ### /product - Get Feature Availability
 
-Retrieves the availability status of various controllable printer features.
+Returns the availability status of the controllable printer features.
 
 **Method:** `POST`
 
@@ -202,13 +240,13 @@ Content-Type: application/json
 | 0 | Not available/controllable | Feature not present |
 | 1 | Available/controllable | Feature is present |
 
-> ⚠️ **Note:** The `/product` `*CtrlState` flags are **NOT a reliable** indicator of hardware capabilities. FlashForge firmware may report `1` for absent hardware or `0` for present hardware across models and firmware versions — do not use them as the source of truth. Instead, identify the model via `/detail` `pid` (see [Printer PIDs](Printer-PIDs)) and consult the [Capability Matrix](Capability-Matrix).
+> ⚠️ **Note:** The `/product` `*CtrlState` flags are **NOT a reliable** indicator of hardware capabilities. Across models and firmware versions, FlashForge firmware may report `1` for absent hardware. It may also report `0` for present hardware. Do not use these flags as the source of truth. Instead, identify the model via `/detail` `pid` (see [Printer PIDs](Printer-PIDs)) and consult the [Capability Matrix](Capability-Matrix).
 
 **Note:** Even if `lightCtrlState` returns `0`, the `lightControl_cmd` often still functions. This is common with aftermarket LED installations.
 
 ### /control - Send Control Commands
 
-Sends various control commands to the printer. This endpoint uses a command/args structure.
+Sends control commands to the printer. This endpoint uses a command/args structure.
 
 **Method:** `POST`
 
@@ -285,7 +323,7 @@ Manages the current print job (pause, resume, cancel).
 
 #### printerCtl_cmd - Printer Control
 
-Adjusts various printer settings during an active print.
+Adjusts printer settings during an active print.
 
 ```json
 {
@@ -310,7 +348,7 @@ Adjusts various printer settings during an active print.
 | chamberFan | 0-255 | Chamber fan speed (0=off) |
 | coolingFan | 0-255 | Cooling fan speed (0=off) |
 
-**Important - Partial Updates:** Do not send default values (like 0) for fields you do not intend to change. Fields omitted from the payload are ignored (internally set to sentinel values like -200). Sending explicit values will overwrite current settings.
+**Important - Partial Updates:** Do not send default values (like 0) for fields you do not intend to change. Fields omitted from the payload are ignored (internally set to sentinel values like -200). Explicit values overwrite current settings.
 
 #### circulateCtl_cmd - Air Filtration Control
 
@@ -577,9 +615,9 @@ Content-Type: application/json
 }
 ```
 
-> **The AD5X is the only model that returns `gcodeListDetail`.** This is the most common wrong assumption about this endpoint: the Creator 5 series is newer hardware than the AD5X but reports *less* here — no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
+> **The AD5X is the only model that returns `gcodeListDetail`.** The Creator 5 series is newer hardware than the AD5X, but it reports *less* here. It reports no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
 >
-> A client cannot offer material matching for a file already on a Creator 5: `/detail` says what each slot holds, but nothing says what the file needs. Reconstructing the missing half from the slot report or the file name sends the printer a mapping it never described. Matching on that model is possible only at upload, where the client parses the `.3mf` itself and supplies `materialMappings` at print-start. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
+> A client cannot offer material matching for a file already on a Creator 5: `/detail` says what each slot holds, but nothing says what the file needs. If a client reconstructs the missing half from the slot report or the file name, it sends the printer a mapping the printer never described. Material matching on this model is possible only at upload. When the client uploads the file, it parses the `.3mf` itself and supplies `materialMappings` at print-start. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
 
 ### /gcodeThumb - Get File Thumbnail
 
@@ -640,7 +678,7 @@ Content-Type: application/json
 
 **Pre-3.1.3 (legacy) — minimal body:**
 
-Older firmware accepted only the four core fields. On 3.1.3+ this minimal body is rejected or misbehaves, so it should only be used when targeting pre-3.1.3 firmware:
+Older firmware accepted only the four core fields. On 3.1.3+, this minimal body is rejected or misbehaves. Use this body only when you target pre-3.1.3 firmware:
 
 ```http
 POST http://10.0.0.42:8898/printGcode
@@ -723,7 +761,7 @@ Content-Type: application/json
 }
 ```
 
-> **Note:** `toolId` is 0-based (0-3) while `slotId` is 1-based (1-4) — do not confuse the two. To set the mapping at upload time (or to start printing immediately on upload), use `/uploadGcode` and pass `materialMappings` as a **Base64-encoded** header. See [Multi-Material Printing Workflow](AD5X-IFS-Material-Station#multi-material-printing-workflow) for the end-to-end sequence.
+> **Note:** `toolId` is 0-based (0-3) while `slotId` is 1-based (1-4) — do not confuse the two. To set the mapping at upload time, use `/uploadGcode`. Pass `materialMappings` as a **Base64-encoded** header. You can also start a print immediately on upload with the same endpoint. See [Multi-Material Printing Workflow](AD5X-IFS-Material-Station#multi-material-printing-workflow) for the end-to-end sequence.
 
 ### /uploadGcode - Upload File
 

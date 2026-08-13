@@ -1,6 +1,6 @@
 # TCP Protocol Reference
 
-The FlashForge TCP protocol is the primary control interface for legacy printers (Adventurer 3 / 4 Pro) and serves as a low-level fallback for modern printers (5M / AD5X). It operates on port **8899**.
+The FlashForge TCP protocol is the primary control interface for legacy printers (Adventurer 3 / 4 Pro). For modern printers (5M / AD5X), it serves as a low-level fallback. It operates on port **8899**.
 
 ## Connection Model
 
@@ -26,7 +26,7 @@ The FlashForge TCP protocol is the primary control interface for legacy printers
    ```
 
    **Failure Response:**
-   If you receive "Control Failed", the previous TCP connection was not properly closed (using `M602`), or another application is currently connected.
+   If you receive "Control Failed", a previous TCP connection is still open, or another application is connected. Close the previous connection with `M602`.
 
 3. **Release Control (M602):** Before disconnecting, send the `M602` command to release control.
 
@@ -83,7 +83,7 @@ Responses are text-based and typically end with `ok` or an error message.
 
 ### M115 - Get Printer Information
 
-Retrieves detailed information about the printer.
+Returns detailed information about the printer.
 
 **Command:** `~M115`
 
@@ -179,7 +179,7 @@ ok
 
 ### M114 - Get Current Position
 
-Retrieves the current X, Y, Z coordinates and extruder positions.
+Returns the current X, Y, Z coordinates and extruder positions.
 
 **Command:** `~M114`
 
@@ -209,7 +209,7 @@ The data following `ok` contains file paths delimited by special characters.
 
 ### M662 - Get Local File Preview
 
-Retrieves a PNG thumbnail image for the specified file.
+Returns a PNG thumbnail image for the specified file.
 
 **Command:** `~M662 <file_path>`
 
@@ -326,7 +326,7 @@ Stops the current print job immediately.
 
 **Command:** `~M26`
 
-**Important:** After stopping via TCP, the printer will not be controllable until the cancelled job dialog is manually cleared from the printer's screen.
+**Important:** After you stop a job over TCP, you cannot control the printer. Clear the cancelled job dialog from the screen to restore control.
 
 ### Temperature Commands
 
@@ -420,13 +420,13 @@ Immediately halts all printer activity.
 
 #### M601 - Request Control
 
-Requests control of the printer. Required before sending most commands.
+Requests control of the printer. Send this command before most other commands.
 
 **Command:** `~M601 S1`
 
 #### M602 - Release Control
 
-Releases control of the printer. Required before disconnecting.
+Releases control of the printer. Send this command before you disconnect.
 
 **Command:** `~M602`
 

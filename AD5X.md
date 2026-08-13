@@ -114,7 +114,7 @@ Home all axes.
 
 ### errorCodeCtrl_cmd
 
-Clears an active error. The firmware reads **both** `action` and `errorCode`. The error is only cleared when `action` is exactly `"clearErrorCode"` **and** `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the error dialog is closed and the error code is reset; otherwise the command is a no-op.
+Clears an active error. The firmware reads **both** `action` and `errorCode`. The firmware clears the error only when `action` is exactly `"clearErrorCode"` and `errorCode` matches the printer's currently-active error code (the `errorCode` field from `/detail`). On a match, the firmware closes the error dialog and resets the error code. Otherwise, the command does nothing.
 
 ```json
 {
@@ -168,7 +168,7 @@ Do NOT include other fields with 0 values.
 
 ## Intelligent Filament Station (IFS)
 
-The AD5X features an Intelligent Filament Station (IFS) that enables multi-color and multi-material printing through a 4-slot material management system.
+The AD5X includes an Intelligent Filament Station (IFS) that enables multi-color and multi-material printing through a 4-slot material management system.
 
 ### Quick Reference
 
@@ -212,10 +212,12 @@ The AD5X features an Intelligent Filament Station (IFS) that enables multi-color
 | moveCtrl | Manual movement availability |
 | extrudeCtrl | Manual extrusion availability |
 
+> **Print time:** `estimatedTime` (remaining) and `printDuration` (elapsed) follow the standard `/detail` semantics. See [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
+
 ### IFS Error Codes
 
 IFS-specific error codes (E0100-E0114) indicate feeding, retracting, and homing failures. See [Error Codes](Error-Codes) for complete error code documentation.
 
 ## Complete IFS Documentation
 
-For comprehensive IFS documentation including all commands, state monitoring, material and color support, error handling, and multi-material printing workflows, see [IFS Material Station](AD5X-IFS-Material-Station).
+For IFS documentation, see [IFS Material Station](AD5X-IFS-Material-Station). It covers all commands, state monitoring, material and color support, error handling, and multi-material printing workflows.

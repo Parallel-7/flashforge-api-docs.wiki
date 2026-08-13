@@ -1,8 +1,8 @@
 # FlashForge API Documentation
 
-Welcome to the unofficial FlashForge API documentation wiki. This repository serves as a comprehensive, technically focused resource for interfacing with FlashForge 3D printers over the network.
+Welcome to the unofficial FlashForge API documentation wiki. This repository is a technical resource. It documents how to communicate with FlashForge 3D printers over the network.
 
-The documentation covers the internal networking protocols, HTTP REST APIs, TCP fallback mechanisms, M-Code extensions, and hardware states used by modern FlashForge printers, with a particular focus on the Adventurer 5M series and AD5X models.
+The documentation covers the internal networking protocols, HTTP REST APIs, TCP fallback mechanisms, M-Code extensions, and hardware states that modern FlashForge printers use. It focuses on the Adventurer 5M series and the AD5X models.
 
 ## What's Documented Here
 
@@ -10,8 +10,8 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 
 * **[Discovery & Identification](Discovery-Protocol)**: How to detect FlashForge printers on the local network via UDP broadcasts.
 * **[Authentication](Authentication)**: The JSON-based authentication mechanism required to interact with the HTTP API.
-* **[HTTP REST API](HTTP-REST-API)**: The primary mechanism for monitoring printer status, controlling operations, and managing files (Port 8898).
-* **[TCP Protocol](TCP-Protocol)**: The lower-level socket protocol (Port 8899) used for direct motion control, homing sequences, and legacy support.
+* **[HTTP REST API](HTTP-REST-API)**: The primary mechanism to monitor printer status, control operations, and manage files (Port 8898).
+* **[TCP Protocol](TCP-Protocol)**: The lower-level socket protocol (Port 8899) to control motion directly, home the axes, and support legacy models.
 
 ### Printer Models & Capabilities
 
@@ -33,7 +33,7 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 
 * **[State Machines](State-Machines)**: Detailed breakdowns of the internal state machine (Printer Status, Print Status, Error Status) indicating how the printer transitions between operations.
 * **[Capability Matrix](Capability-Matrix)**: Feature and command support matrix across all printer families.
-* **[Error Codes](Error-Codes)**: Exhaustive lists of HTTP API errors, TCP communication errors, and IFS failure states, coupled with standard software recovery strategies.
+* **[Error Codes](Error-Codes)**: Lists of HTTP API errors, TCP communication errors, and IFS failure states, with standard software recovery strategies.
 
 ### Advanced / Hardware
 
@@ -45,9 +45,9 @@ The documentation covers the internal networking protocols, HTTP REST APIs, TCP 
 
 ## Getting Started
 
-If you are developing integrations or custom control software, the typical entry point is the **[Discovery Protocol](Discovery-Protocol)** to locate devices, followed by **[Authentication](Authentication)** to establish a secure session with the **[HTTP REST API](HTTP-REST-API)**.
+If you develop integrations or custom control software, start with the **[Discovery Protocol](Discovery-Protocol)** to locate devices. Then use **[Authentication](Authentication)** to open a secure session with the **[HTTP REST API](HTTP-REST-API)**.
 
-For direct control of physical hardware (such as custom homing or manual extrusion), refer to the **[TCP Protocol](TCP-Protocol)** after ensuring no active print job is running.
+For direct control of physical hardware (such as custom homing or manual extrusion), ensure that no print job is active. Then refer to the **[TCP Protocol](TCP-Protocol)**.
 
 ---
 *Note: This documentation focuses strictly on API, protocol, and command-level interactions. End-user troubleshooting or physical maintenance is outside the scope of this wiki.*

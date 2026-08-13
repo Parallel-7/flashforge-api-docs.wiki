@@ -1,6 +1,6 @@
 # Creator 5 Series (Creator 5 / Creator 5 Pro)
 
-The Creator 5 and Creator 5 Pro are **4-head CoreXY tool-changers** in the 5M/AD5X firmware family. Unlike every other modern FlashForge, the Creator 5 is **HTTP-only**: it runs the HTTP API on port 8898 (plus the camera MJPEG server on 8080 and UDP discovery) and exposes **no legacy TCP command server on 8899**. There is no raw G-code / M-code passthrough.
+The Creator 5 and Creator 5 Pro are **4-head CoreXY tool-changers** in the 5M/AD5X firmware family. Unlike every other modern FlashForge, the Creator 5 is **HTTP-only**. Its inbound services are the HTTP API on port 8898, the camera MJPEG server on 8080, and UDP discovery. It exposes **no legacy TCP command server on 8899**. There is no raw G-code / M-code passthrough.
 
 ## Overview
 
@@ -67,7 +67,7 @@ For the full request/response schema see the endpoint YAML. Available endpoints:
 
 Unmatched paths return "page not found" (no catch-all handler).
 
-> **`/gcodeList` returns file names only** — no per-file metadata and no per-tool material data, unlike the AD5X. This is the single biggest surprise on this printer; see [`/gcodeList` — File Names Only](#gcodelist--file-names-only).
+> **`/gcodeList` returns file names only** — no per-file metadata and no per-tool material data, unlike the AD5X. See [`/gcodeList` — File Names Only](#gcodelist--file-names-only).
 
 ## `/gcodeList` — File Names Only
 
@@ -81,9 +81,9 @@ The Creator 5 answers `/gcodeList` with a bare array of names:
 }
 ```
 
-There is **no `gcodeListDetail`**. The AD5X — older hardware — returns one, carrying `printingTime`, `totalFilamentWeight`, `useMatlStation`, and the `gcodeToolDatas[]` array that describes each tool's material name and color. The Creator 5 returns none of it.
+There is **no `gcodeListDetail`**. The AD5X is older hardware, but it returns `gcodeListDetail`. The detail includes `printingTime`, `totalFilamentWeight`, `useMatlStation`, and the `gcodeToolDatas[]` array. The `gcodeToolDatas[]` array describes each tool's material name and color. The Creator 5 returns none of it.
 
-Live-confirmed on a Creator 5 Pro (firmware 1.9.x, 2026-08-05). It is the printer's behavior, not a parsing artifact: every file on the list comes back as a name and nothing else, including files sliced for the Creator 5 with embedded thumbnails. Thumbnails are unaffected — those come from `/gcodeThumb`, keyed by file name, and work normally.
+Live-confirmed on a Creator 5 Pro (firmware 1.9.x, 2026-08-05). It is the printer's behavior, not a parsing artifact. Every file on the list comes back as a name and nothing else. This includes files sliced for the Creator 5 with embedded thumbnails. Thumbnails are unaffected — those come from `/gcodeThumb`, keyed by file name, and work normally.
 
 **Consequences for clients:**
 
@@ -95,13 +95,13 @@ Live-confirmed on a Creator 5 Pro (firmware 1.9.x, 2026-08-05). It is the printe
 | Thumbnail per file | ✅ `/gcodeThumb` | ✅ `/gcodeThumb` |
 | Material Station slot contents | ✅ `/detail` → `matlStationInfo` | ✅ `/detail` → `matlStationInfo` |
 
-**Material matching cannot be offered for a file already on a Creator 5.** The printer knows what is loaded in each slot (`/detail`), but will not say what the *file* needs, and both halves are required to map tools to slots. Do not synthesize the missing half — deriving tools from the slot report or the file name produces a mapping the printer never described, which is then sent back to it as fact.
+**Material matching cannot be offered for a file already on a Creator 5.** The printer knows what is loaded in each slot (`/detail`), but will not say what the *file* needs, and both halves are required to map tools to slots. Do not synthesize the missing half. If you derive tools from the slot report or the file name, you create a mapping the printer never described. A client then sends that mapping to the printer as fact.
 
 Matching is still possible **at upload time**, where the client parses the `.3mf` itself and supplies `materialMappings` at print-start (see [Print Workflow](#print-workflow)). That is the only supported path on this model.
 
 ## `/control` Command Set
 
-`/control` dispatches on the `payload.cmd` string. The Creator 5 firmware has a dispatch branch for **12 commands**; the 7 AD5X motion/material commands listed below are **absent** — and crucially, an absent command is **silently ACKed** with `{code:0,"Success"}`, so a success response is **not proof** a command did anything.
+`/control` dispatches on the `payload.cmd` string. The Creator 5 firmware has a dispatch branch for **12 commands**. The 7 AD5X motion/material commands listed below are **absent**. An absent command is **silently ACKed** with `{code:0,"Success"}`. For this reason, a success response is **not proof** a command did anything.
 
 ### Accepted commands (12)
 
@@ -128,7 +128,7 @@ Matching is still possible **at upload time**, where the client parses the `.3mf
 
 These are the commands the AD5X firmware dispatches and the Creator 5 does not.
 
-This means **no axis home/jog/move, no manual extrude, no slot load/unload, and no error-clear command** over the API. These are a permanent limitation short of rooting the printer and using Moonraker directly.
+This means **no axis home/jog/move, no manual extrude, no slot load/unload, and no error-clear command** over the API. These are a permanent limitation unless you root the printer and use Moonraker directly.
 
 ## Temperature Control
 
@@ -175,7 +175,7 @@ Only the **Creator 5 Pro** has a heated chamber (max **80 °C**), and chamber he
 
 ## Print Workflow
 
-The Creator 5 splits the multi-tool workflow across **upload** and **print-start** differently from the AD5X: the upload flags the file as a material-station job, and the **per-tool material mapping is supplied at print-start** (not in the upload header).
+The Creator 5 splits the multi-tool workflow across **upload** and **print-start** differently from the AD5X. The upload flags the file as a material-station job. The **per-tool material mapping is supplied at print-start**, not in the upload header.
 
 ### 1. Upload — `POST /uploadGcode`
 
@@ -240,6 +240,8 @@ The Creator 5 `/detail` is the AD5X schema plus these additions (full live examp
 | `nozzleModel`, `name`, `macAddr`, `location` | Identity fields |
 | `estimatedLeftWeight` / `estimatedRightWeight` | Filament weight estimates |
 | `zAxisCompensation` | Current Z-offset |
+
+> **Print time fields:** `estimatedTime` (remaining, seconds) and `printDuration` (elapsed, seconds) are part of the standard `/detail` schema, not Creator 5 additions. Their semantics and correct ETA derivation are documented in [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
 
 `matlStationInfo.slotInfos[]` = `{ slotId (1-based), materialName, materialColor (#RRGGBB), hasFilament }`; `currentSlot` / `currentLoadSlot` use **0 = idle** (real slots are 1–4); `slotCnt = 4`.
 

@@ -50,7 +50,7 @@ Motion commands (`G1`) are ignored if a print job is active. The firmware checks
 
 ## G28 - Auto Home
 
-Initiates the homing sequence for specified axes, moving the print head to the origin position.
+Initiates the homing sequence for specified axes and moves the print head to the origin position.
 
 **Command Format:**
 ```
@@ -116,7 +116,7 @@ Sets all subsequent movements to use relative coordinates.
 
 ## G92 - Set Position
 
-Resets the coordinate system without moving the print head.
+Resets the coordinate system and keeps the print head in place.
 
 **Command Format:**
 ```
@@ -189,7 +189,7 @@ The `F` parameter sets movement speed in mm/min. Common values:
 ### Safety Limits
 
 - Movement commands are blocked during active prints
-- Homing should be performed before absolute positioning moves
+- Home all axes before absolute positioning moves
 - Always ensure the print head is clear of obstructions before large movements
 
 ### Multiple Axes
