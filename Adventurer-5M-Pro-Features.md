@@ -22,7 +22,7 @@ The 5M Pro includes a built-in USB camera. Use it to monitor prints.
 | Property | Value |
 |----------|-------|
 | Interface | USB (V4L2) |
-| Resolution | 640x480 or 1280x720 |
+| Resolution | 1280x720 at 30 fps |
 | Format | MJPEG |
 | Port | 8080 |
 
@@ -95,12 +95,12 @@ The camera stack is built on standard Linux video components:
 
 ### Still Capture
 
-The firmware periodically captures JPEG snapshots to:
+The firmware stores periodic JPEG snapshots on the printer at:
 ```
-/usr/data/camera/
+/data/camera/
 ```
 
-These are used for timelapse and cloud features.
+The camera path writes one snapshot about every 3 seconds. The cloud timelapse feature consumes them. The local stream does not depend on them.
 
 ## Air Filtration System
 
@@ -110,8 +110,10 @@ The 5M Pro includes a dual-fan air management system for filtration and ventilat
 
 | Fan | Purpose |
 |-----|---------|
-| Internal | Circulates air through HEPA/Carbon filter within chamber |
-| External | Vents air out of chamber (rear exhaust) |
+| Internal | Internal circulation mode |
+| External | External exhaust mode |
+
+The printer runs a distinct fan and damper combination for each mode. Which fan moves air through the filter in each mode is not yet verified on hardware.
 
 ### Filtration Control
 
@@ -140,34 +142,29 @@ Content-Type: application/json
 | internal | "open", "close" | Internal circulation fan |
 | external | "open", "close" | External exhaust fan |
 
+### How the printer stores the fan mode
+
+The printer stores **one** mode: internal **or** external. Send `"close"` for the fan you do not want. The mode choice also moves an internal air damper. The physical airflow of each mode is not yet verified on hardware.
+
 ### Use Cases
 
-**Internal Circulation (Filtration):**
+**Internal mode:**
 ```json
 {
   "internal": "open",
   "external": "close"
 }
 ```
-Use it to filter VOCs and particles during prints with materials like ABS.
 
-**External Exhaust (Ventilation):**
+**External mode:**
 ```json
 {
   "internal": "close",
   "external": "open"
 }
 ```
-Use for venting fumes outside the enclosure.
 
-**Both Fans:**
-```json
-{
-  "internal": "open",
-  "external": "open"
-}
-```
-Maximum air exchange for rapid clearing.
+**Both open behaves like external mode.** If you send `"open"` for both fans, the printer runs the same commands as external mode. There is no separate "both" mode.
 
 **Fans Off:**
 ```json
@@ -176,6 +173,7 @@ Maximum air exchange for rapid clearing.
   "external": "close"
 }
 ```
+Both fans stop only when you send `"close"` for both.
 
 ### Filtration in /detail Response
 
@@ -207,11 +205,7 @@ TVOC is reported in the `/detail` response:
 
 ### TVOC Interpretation
 
-| Level | Status | Recommendation |
-|-------|--------|----------------|
-| 0-1 | Good | Normal operation |
-| 2-3 | Moderate | Consider ventilation |
-| 4+ | High | Enable filtration, check ventilation |
+The `tvoc` field is an integer. The firmware does not document its unit. The printer screen shows a green icon while the value stays below 30. The icon turns orange at 30 or above. The value does not change any fan by itself. The threshold numbers are firmware-derived. Their meaning in common air-quality units is not yet verified on hardware.
 
 **Note:** TVOC readings are most relevant during prints with materials that emit VOCs (ABS, ASA, etc.).
 
@@ -292,10 +286,10 @@ Filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlStat
 
 ### Method 3: Check /detail — feature fields
 
-Look for:
-- `cameraStreamUrl` field present
-- `tvoc` field present
-- `internalFanStatus` / `externalFanStatus` fields present
+The fields below are present in `/detail` on every 5M-series model. Check their **values**, not their presence:
+- `cameraStreamUrl` non-empty
+- `tvoc` above 0 during a print (live on the Pro, fixed at 0 on the base 5M)
+- `internalFanStatus` / `externalFanStatus` change after a `circulateCtl_cmd`
 
 ### Method 4: Check Machine Type
 

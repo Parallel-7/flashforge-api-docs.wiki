@@ -6,7 +6,7 @@ FlashForge printers use UDP-based discovery protocols to announce their presence
 
 | Family | Protocol Type | Ports | Packet Size | Key Identifier |
 |--------|---------------|-------|-------------|----------------|
-| Modern (5M / 5M Pro / AD5X) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276 bytes | Serial Number (Offset 0x92) |
+| Modern (5M / 5M Pro / AD5X) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276-280 bytes | Serial Number (Offset 0x92) |
 | Legacy (A3 / A4 Pro) | UDP Multicast | 8899 | 140 bytes | Machine Name (Offset 0x00) |
 
 **Multicast Group:** `225.0.0.9`
@@ -24,11 +24,18 @@ Modern printers listen on both multicast and broadcast addresses:
 
 **Probe:** Send any UDP packet (payload ignored) to either address.
 
-**Response:** Fixed-size binary packet (276 bytes).
+**Response:** Fixed-size binary packet. The size depends on the firmware generation:
+
+| Firmware | Packet Size |
+|----------|-------------|
+| 3.x (5M / 5M Pro / AD5X) | 276 bytes (0x114) |
+| 5.x (5M / 5M Pro) | 280 bytes (0x118) |
+
+Firmware 5.x appends four trailing bytes after the Serial Number field. Check the length as "276 or more". Never check for one exact size.
 
 ### Packet Structure
 
-Total Size: **276 bytes (0x114)** (Big Endian)
+Total Size: **276 bytes (0x114)** on firmware 3.x. **280 bytes (0x118)** on firmware 5.x. (Big Endian)
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
@@ -36,14 +43,18 @@ Total Size: **276 bytes (0x114)** (Big Endian)
 | 0x80 | 4 | bytes | Padding (zeroed) |
 | 0x84 | 2 | uint16 | Command Port (TCP) - typically 8899 |
 | 0x86 | 2 | uint16 | VID - typically 0x2B71 |
-| 0x88 | 2 | uint16 | PID - 0x0024 or 0x0026 |
-| 0x8A | 2 | uint16 | Status Code (0=Ready, 1=Busy, 2=Error) |
-| 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02) |
+| 0x88 | 2 | uint16 | PID - model specific, see [Printer PIDs](Printer-PIDs) |
+| 0x8A | 2 | uint16 | Status Code - control-session state, 0 is the default. Do not use it as a ready/busy/error indicator |
+| 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02). The base 5M and the 5M Pro share the same product type. Use the PID at 0x88 to tell them apart |
 | 0x8E | 2 | uint16 | HTTP/Event Port - typically 8898 |
-| 0x90 | 1 | uint8 | LAN Mode flag (0=cloud, 1=LAN-only) |
-| 0x91 | 1 | uint8 | Reserved |
+| 0x90 | 1 | uint8 | Connect Mode flag (0=LAN-only mode, 1=cloud mode). Polarity confirmed in firmware, not yet verified on hardware |
+| 0x91 | 1 | uint8 | Reserved (always 0) |
 | 0x92 | 128 | char[] | Serial Number (null-terminated) |
-| 0x112 | 2 | bytes | Padding (zeroed) |
+| 0x112 | 2+ | bytes | Firmware 3.x: padding. Firmware 5.x: product type repeated (2 bytes), fixed 0x01 (1 byte), padding |
+
+### Status Code Field
+
+The status code at 0x8A tracks the remote-control session, not the print job. The printer sets it when a client connects or disconnects through the TCP control port. Value 0 is the default state with no control client attached. Do not map this field to ready, busy, or error. Read the print state from `/detail` `status` instead.
 
 ### Detection Logic
 
@@ -114,6 +125,8 @@ Parse responses based on packet length:
 Packet Length >= 196  --> Modern Protocol
 Packet Length == 140  --> Legacy Protocol
 ```
+
+Modern packets are 276 bytes on firmware 3.x and 280 bytes on firmware 5.x. Accept both lengths.
 
 ### 4. Handle Legacy Printers
 

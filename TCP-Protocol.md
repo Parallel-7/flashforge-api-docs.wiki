@@ -39,7 +39,7 @@ The FlashForge TCP protocol is the primary control interface for legacy printers
 
 ### Keep-Alive
 
-The printer may automatically close the TCP connection if no commands are received for a certain period. To maintain the connection, send a command periodically (every few seconds). The `M27` (Print Status) command is suitable for this purpose.
+The printer closes an idle connection after about 30 seconds (5M series). To maintain the connection, send a command at least every 20 seconds. The `M27` (Print Status) command is suitable for this purpose.
 
 ## Command Format
 
@@ -416,6 +416,32 @@ Immediately halts all printer activity.
 
 **Warning:** This command causes an immediate halt. On some printers, axes are homed and heaters are turned off. The print job cannot be recovered after M112.
 
+**5M series:** `M112` returns an echo reply and performs no action. Stop a print with `M26` or the HTTP `jobCtl_cmd` cancel action instead.
+
+### Echo-Only Commands (5M Series)
+
+The commands below return a normal reply but perform no action on 5M-series firmware:
+
+| Command | Reply |
+|---------|-------|
+| M108 | Echo only |
+| M144 | Echo only |
+| M145 | Echo only |
+| M611 | Echo only |
+| M612 | Echo only |
+| M653 | Echo only |
+| M654 | Echo only |
+
+### FlashForge-Specific Commands (5M Series)
+
+| Command | Purpose | Notes |
+|---------|---------|-------|
+| `~M610 <name>` | Rename the printer | Same action as HTTP `reName_cmd` |
+| `~M650` | Read XY offset | Returns fixed placeholder values `X: 1.0 Y: 0.5` |
+| `~M651` | Chamber fan on | Sets the chamber fan to full speed |
+| `~M652` | Chamber fan off | Stops the chamber fan |
+| `~M663 S<pct>` | Set print speed percentage | Applies to the active print |
+
 ### Session Commands
 
 #### M601 - Request Control
@@ -471,7 +497,7 @@ After receiving `ok`, send the raw binary file content:
 
 **Behavior:**
 - If bytes match expected size: Saves file, returns `ack: "ok"`
-- If mismatch: Deletes temp file, returns `Error: File Is Not Available`
+- If mismatch: Deletes temp file, returns `File Is Not Aviable` (the spelling error is in the firmware)
 
 ### Implementation Notes
 

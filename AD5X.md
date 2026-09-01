@@ -19,6 +19,7 @@ The AD5X is a specialized model in the 5M series equipped with an Intelligent Fi
 |---------|-------------------|
 | 1.1.7 | endpoints_ad5x_1.1.7.yaml |
 | 1.2.1 | endpoints_ad5x_1.2.1.yaml |
+| 3.1.0 | Same endpoint set as 1.2.1. No routes added or removed |
 
 ## Feature Comparison
 
@@ -36,13 +37,22 @@ The AD5X is a specialized model in the 5M series equipped with an Intelligent Fi
 
 For complete endpoint documentation, see [HTTP REST API](HTTP-REST-API).
 
-| Endpoint | Description |
-|----------|-------------|
-| `/detail` | Printer status with IFS information |
-| `/control` | Send commands to printer |
-| `/printGcode` | Start print from local file |
-| `/uploadGcode` | Upload and optionally print file |
-| `/gcodeList` | List files with AD5X-extended tool data |
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/detail` | POST | Printer status with IFS information |
+| `/control` | POST | Send commands to printer |
+| `/printGcode` | POST | Start print from local file |
+| `/uploadGcode` | POST | Upload and optionally print file |
+| `/gcodeList` | POST | List files with AD5X-extended tool data |
+| `/gcodeThumb` | POST | Thumbnail metadata for a file |
+| `/getThum` | GET | Thumbnail image of the current job (BMP). Same endpoint as the 5M series |
+| `/checkCode` | POST | Check code exchange |
+| `/product` | POST | Feature availability report |
+| `/notifyWanBind` | POST | Cloud binding notification. Cloud feature, not part of LAN use |
+
+`/getThum` is the only GET route. All other routes are POST. `/getThum` takes no request parameters. It works only in LAN mode, and it needs an active print job with a thumbnail file. Not yet verified on hardware.
+
+The full route set above has been present since software 1.0.2. See [HTTP REST API](HTTP-REST-API) for the shared endpoint reference.
 
 ## AD5X-Specific Commands
 
@@ -99,7 +109,7 @@ Control the extruder manually.
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| axis | string | Accepted but discarded; `extrudeCtrl_cmd` always drives the extruder (E) axis. Confirmed by tracing the firmware: the slot forwards only `delta` to `Settings::moveEAxis(float)`. |
+| axis | string | Accepted but discarded. `extrudeCtrl_cmd` always drives the extruder (E) axis. Only `delta` reaches the motion handler. |
 | delta | float | Filament length in mm (positive = extrude, negative = retract) |
 
 ### homingCtrl_cmd
@@ -157,7 +167,7 @@ Fields omitted from the payload are set to sentinel values internally:
 }
 ```
 
-Do NOT include other fields with 0 values.
+Do NOT include other fields with 0 values. Do not use `-100` as a real value. The printer treats `-100` in the integer fields as `0`. It treats a `zAxisCompensation` value between `-189.0` and `-90.0` as `0.0`.
 
 ### Mappings
 

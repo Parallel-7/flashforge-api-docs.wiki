@@ -24,6 +24,7 @@
   - [IFS Material Station](AD5X-IFS-Material-Station)
 - [Creator 5 Series](Creator-5-Series)
   - [Filament Palette](Creator-5-Filament-Palette)
+  - [VDS Drying Box](Creator-5-VDS-Drying-Box)
 - [Adventurer 4 Series](Adventurer-4-Series)
 - [Adventurer 3 Series](Adventurer-3-Series)
 

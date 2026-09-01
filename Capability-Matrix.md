@@ -6,7 +6,7 @@ This document maps API support across FlashForge printer families. It shows whic
 
 | Family | Firmware Focus | Primary API | Auth Model |
 |--------|----------------|-------------|------------|
-| Adventurer 5M / 5M Pro | 3.2.7 | HTTP 8898 + TCP 8899 | CheckCode |
+| Adventurer 5M / 5M Pro | 3.2.7, 5.1.8 | HTTP 8898 + TCP 8899 | CheckCode |
 | AD5X | 1.1.7, 1.2.1 | HTTP 8898 + TCP 8899 + IFS | CheckCode |
 | Creator 5 / 5 Pro | 1.7.8 / 1.9.2 | HTTP 8898 only (no TCP) + material station | CheckCode |
 | Adventurer 3 Series | 2023 lineage | TCP 8899 | None |
@@ -44,8 +44,8 @@ This document maps API support across FlashForge printer families. It shows whic
 | `lightControl_cmd` | - | - | Yes* | Yes | Yes* |
 | `jobCtl_cmd` | - | - | Yes | Yes | Yes |
 | `printerCtl_cmd` | - | - | Yes | Yes | Yes |
-| `circulateCtl_cmd` | - | - | No | Yes | No |
-| `streamCtrl_cmd` | - | - | No | Yes | No |
+| `circulateCtl_cmd` | - | - | Accepted† | Yes | No |
+| `streamCtrl_cmd` | - | - | Accepted† | Yes | No |
 | `stateCtrl_cmd` | - | - | Yes | Yes | Yes |
 | `temperatureCtl_cmd` | - | - | Yes | Yes | Yes |
 | `reName_cmd` | - | - | Yes | Yes | Yes |
@@ -53,6 +53,7 @@ This document maps API support across FlashForge printer families. It shows whic
 | `calibration_cmd` | - | - | Yes | Yes | Yes |
 
 *Works even if `lightCtrlState` reports 0 (aftermarket LEDs)
+†The command is accepted and returns Success, but the base 5M has no factory fan or camera hardware. The command actuates nothing.
 
 ## AD5X Extended Commands
 
@@ -124,15 +125,17 @@ This document maps API support across FlashForge printer families. It shows whic
 | Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
 | M146 (RGB) | Yes | Yes | Yes | Yes |
-| M144/145 (On/Off) | Yes* | Yes* | Yes* | Yes* |
+| M144/145 (On/Off) | Yes* | Yes* | Echo only | Yes* |
 
-*Avoid frequent use - writes to EEPROM
+*Avoid frequent use - writes to EEPROM. On the 5M series, M144 and M145 return an echo reply and perform no action.
 
 ### Safety
 
 | Command | A3 Series | A4 Series | 5M Series | AD5X |
 |---------|-----------|--------|-----------|------|
-| M112 (Emergency Stop) | Yes | Yes | Yes | Yes |
+| M112 (Emergency Stop) | Yes | Yes | Echo only | Yes |
+
+On the 5M series, TCP `M112` returns an echo reply and performs no action. Use `jobCtl_cmd` cancel over HTTP to stop a print.
 
 ### File Upload
 
@@ -148,13 +151,15 @@ This document maps API support across FlashForge printer families. It shows whic
 | Feature | A3 Series | A4 Series | 5M | 5M Pro | AD5X |
 |---------|-----------|--------|-----|--------|------|
 | Built-in Camera | Optional | Optional | No | Yes | No |
-| Camera Port (8080) | Yes | Yes | No | Yes | No |
+| Camera Port (8080) | Yes | Yes | Optional | Yes | No |
 | Factory LEDs | Model-dependent | Model-dependent | No | Yes | No |
 | Air Filtration | No | No | No | Yes | No |
 | TVOC Sensor | No | No | No | Yes | No |
 | Material Station (IFS) | No | No | No | No | Yes (4 slots) |
 | Aftermarket Camera | Yes | Yes | Yes | Yes | Yes |
 | Aftermarket LEDs | Yes | Yes | Yes | Yes | Yes |
+
+The 5M firmware includes the camera stream server. It serves port 8080 only when a camera accessory is installed and enabled.
 
 ## Discovery Protocol
 
@@ -182,12 +187,16 @@ This document maps API support across FlashForge printer families. It shows whic
 
 ### 5M Pro Exclusive Fields
 
-| Field | Description |
-|-------|-------------|
-| tvoc | Total Volatile Organic Compounds level |
-| internalFanStatus | Internal circulation fan state |
-| externalFanStatus | External exhaust fan state |
-| cameraStreamUrl | Camera stream URL |
+The fields below appear in `/detail` on every model. On the base 5M they carry fixed values.
+
+| Field | Base 5M value | Description |
+|-------|---------------|-------------|
+| tvoc | `0` | Total Volatile Organic Compounds level. A live sensor reading on the 5M Pro. Fixed at 0 on the base 5M (not yet verified on hardware) |
+| internalFanStatus | config value | Internal circulation fan state. Reflects the stored setting, not hardware. The printer stores one mode, internal or external, so this pair never reads `"open"` twice |
+| externalFanStatus | config value | External exhaust fan state. Reflects the stored setting, not hardware |
+| cameraStreamUrl | `""` | Camera stream URL. Empty until a camera is installed |
+| measure | `220X220X220` | Build volume. Present on all models |
+| doorStatus | `close` | Fixed. The 5M series has no door sensor |
 
 ### AD5X Exclusive Fields
 
@@ -253,7 +262,7 @@ The firmware implements **12** commands. The **7** AD5X motion/material commands
 | `moveCtrl_cmd` / `homingCtrl_cmd` / `extrudeCtrl_cmd` | **No** | no axis jog/home/extrude |
 | `errorCodeCtrl_cmd` | **No** | no error-clear command |
 
-*Accepted and ACKed, but does not actuate the filtration fans on the Pro. The base Creator 5 includes no filtration hardware at all. (TVOC is read-only, Pro only.)
+*Accepted and ACKed, but does not actuate any fan on either model. The Pro runs its chamber fans itself; no API command drives them. The `tvoc` field in `/detail` is always `0` on both models.
 †`streamCtrl_cmd` is accepted but is a **no-op across the whole Creator 5 series**. The MJPEG stream is always served on :8080. The API cannot start or stop it.
 
 ### Hardware Features
@@ -264,10 +273,10 @@ The firmware implements **12** commands. The **7** AD5X motion/material commands
 | Material Station (4-slot) | Yes | Yes |
 | Built-in Camera | Yes | Yes |
 | Heated Chamber (reading) | No | Yes |
-| Heated Chamber (control) | No | Yes (max 80 °C, controllable) |
+| Heated Chamber (control) | No | Yes (API-controllable; the API applies no 80 °C cap itself) |
 | Air Filtration | No | Yes (present, not API-controllable) |
-| TVOC Sensor | No | Yes (read-only) |
-| Door Sensor | No (cosmetic) | Yes |
+| `tvoc` field in `/detail` | Always `0` | Always `0` |
+| Door Sensor | No (`doorStatus` not meaningful; same logic as the Pro) | Yes (front door + top lid) |
 
 ### File Listing & Material Matching
 

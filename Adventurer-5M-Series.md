@@ -12,7 +12,7 @@ The Adventurer 5M series (5M and 5M Pro) represents FlashForge's modern printer 
 
 ## Firmware Coverage
 
-Primary validated firmware: **3.2.7**
+Validated firmware: **3.2.7** and **5.1.8**. The HTTP routes, `/control` command set, and TCP protocol are the same in both. Firmware 5.x adds three `/detail` states (`cloud_slicing`, `sending`, `unzipping`) and four discovery-packet trailing bytes.
 
 ## Authentication
 
@@ -66,7 +66,7 @@ The `/control` endpoint accepts payloads for LEDs, jobs, temperatures, print set
 | `delayClose_cmd` | Auto shutdown | automaticShutdown: "open"/"close", shutdownAfterTime: int (minutes) |
 | `calibration_cmd` | Calibration | Various |
 
-**Note:** The firmware accepts `temperatureCtl_cmd` over HTTP. On the base Adventurer 5M, nozzle/bed temperatures are typically set over TCP via M-codes (M104/M140). Reserve `temperatureCtl_cmd` for HTTP-only models.
+**Note:** The firmware applies `temperatureCtl_cmd` over HTTP on all 5M-series models. The command sets the bed (`platform`) and the right nozzle (`rightNozzle`). It accepts `leftNozzle` and `chamber` but ignores them, because the 5M series has one extruder and no heated chamber.
 **Note:** For `printerCtl_cmd`, `chamberFan` and `coolingFan` are fan-speed percentages. The sentinel `-200` means "no change": omit the field or send `-200` to leave a fan unchanged. `coolingLeftFan` targets the left part-cooling fan on dual-fan setups (e.g. 5M Pro / AD5X). Single-fan machines ignore it.
 
 ### Example: Pause Print
@@ -148,26 +148,28 @@ Content-Type: application/json
 }
 ```
 
-**Response:**
+**Response (base 5M):**
 
 ```json
 {
   "code": 0,
   "message": "Success",
   "product": {
-    "internalFanCtrlState": 1,    // Pro: filtration available
-    "externalFanCtrlState": 1,    // Pro: exhaust available
-    "lightCtrlState": 1,          // LEDs available
     "nozzleTempCtrlState": 1,
-    "chamberTempCtrlState": 1,    // Pro: heated chamber available
-    "platformTempCtrlState": 1
+    "platformTempCtrlState": 1,
+    "chamberTempCtrlState": 0,
+    "lightCtrlState": 0,
+    "internalFanCtrlState": 0,
+    "externalFanCtrlState": 0
   }
 }
 ```
 
+On the base 5M these values are fixed. They do not change when accessories are installed.
+
 **Detecting Capabilities — the reliable approach:**
 
-The `/product` `*CtrlState` flags (`internalFanCtrlState`, `externalFanCtrlState`, `lightCtrlState`, `chamberTempCtrlState`, etc.) are **not a reliable** source of truth for which hardware is present. If hardware is absent, FlashForge firmware may report `1` (over-report). If hardware is present, the firmware may report `0` (under-report). This varies across models and firmware versions. Do **not** use them to decide whether a feature exists.
+The `/product` `*CtrlState` flags (`internalFanCtrlState`, `externalFanCtrlState`, `lightCtrlState`, `chamberTempCtrlState`, etc.) are **not a reliable** source of truth for which hardware is present. If hardware is absent, FlashForge firmware may report `1` (over-report). If hardware is present, the firmware may report `0` (under-report). On the base 5M the values are fixed constants. Do **not** use them to decide whether a feature exists.
 
 Use this approach instead:
 
@@ -183,16 +185,16 @@ caps   = CAPABILITY_MATRIX[pid]   # { filtration: true, camera: true, led: true,
 ```
 
 **Known quirks (hints, not detection methods):**
-- **Aftermarket LEDs:** if `lightCtrlState` reads `0` yet `lightControl_cmd` still toggles the light, the machine has aftermarket LEDs installed.
-- **Filtration hint:** if you *do* inspect fan state, filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR) — and even a matching pair is only a hint, not proof.
+- **Aftermarket LEDs:** on the base 5M, `lightCtrlState` is fixed at `0`. The `lightControl_cmd` command works regardless. So a `0` reading with a working light does not indicate an aftermarket LED on this model — it indicates a 5M.
+- **Filtration hint:** if you *do* inspect fan state, filtration requires **both** `internalFanCtrlState` **and** `externalFanCtrlState` to read `1` (AND, not OR) — and even a matching pair is only a hint, not proof. On the base 5M both are fixed at `0`.
 
 ### Using /detail Endpoint
 
 Check these fields:
 
-- `cameraStreamUrl`: Present on Pro, absent on base 5M
-- `tvoc`: Reports values on Pro, absent on base 5M
-- `name` or `firmwareVersion`: May contain "Pro" identifier (less reliable)
+- `cameraStreamUrl`: Filled in on models with a camera. Empty string on a base 5M without a camera accessory
+- `tvoc`: Reports values on Pro. Fixed at `0` on the base 5M (not yet verified on hardware)
+- `pid`: 35 on the 5M, 36 on the 5M Pro. The most reliable model detector
 
 ## File Operations
 
@@ -212,9 +214,7 @@ levelingBeforePrint: "true"
 
 ### Print Local File
 
-The request body format changed at firmware **3.1.3**. Firmware 3.1.3 and newer (including 3.2.7, which these specs target) **requires** the extended body. If you send the legacy minimal body on 3.1.3+, the printer rejects it or behaves incorrectly. Send the request body that matches the printer's firmware version.
-
-**Pre-3.1.3 (legacy) — minimal body:**
+The 5M-series firmware reads two fields: `fileName` and `levelingBeforePrint`. Send this body on every 5M-series firmware version:
 
 ```http
 POST http://10.0.0.42:8898/printGcode
@@ -228,25 +228,7 @@ Content-Type: application/json
 }
 ```
 
-**3.1.3+ (modern, current) — extended body:**
-
-For single-color / non-material-station prints the extra fields are sent disabled (empty):
-
-```http
-POST http://10.0.0.42:8898/printGcode
-Content-Type: application/json
-
-{
-  "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
-  "fileName": "Benchy.gcode",
-  "levelingBeforePrint": true,
-  "flowCalibration": false,
-  "useMatlStation": false,
-  "gcodeToolCnt": 0,
-  "materialMappings": []
-}
-```
+The material-station fields used by the AD5X (`flowCalibration`, `useMatlStation`, `gcodeToolCnt`, `materialMappings`) are not read by 5M-series firmware. The printer ignores them if a client sends them. See [HTTP REST API](HTTP-REST-API#printgcode---print-local-file).
 
 ## TCP Fallback
 
@@ -321,7 +303,7 @@ Use TCP only when HTTP is insufficient:
 | platTargetTemp | float | Bed target |
 | leftTemp/rightTemp | float | Extruder temperatures |
 | lightStatus | string | LED state |
-| tvoc | int | TVOC level (Pro only) |
+| tvoc | int | TVOC level. A live reading on the Pro. Fixed at 0 on the base 5M |
 
 ### State Values
 
@@ -332,10 +314,18 @@ Use TCP only when HTTP is insufficient:
 | heating | Warming up |
 | printing | Actively printing |
 | pausing | Transitioning to pause |
-| paused | Job paused |
+| pause | Job paused |
+| canceling | Cancelling in progress |
 | cancel | Job cancelled |
 | completed | Job finished |
+| calibrate_doing | Calibration in progress |
+| downloading | Receiving a file or job |
+| cloud_slicing | Cloud slicing in progress (firmware 5.x) |
+| sending | Sending data (firmware 5.x) |
+| unzipping | Extracting a received file (firmware 5.x) |
 | error | Error state |
+
+The paused state is spelled `pause`. The values `working`, `paused`, and `building` do not occur on 5M-series firmware.
 
 ## Aftermarket Upgrades
 

@@ -22,7 +22,7 @@ All known FlashForge printer PIDs, sorted numerically by decimal PID.
 | `0x001d` | 29 | Adventurer 3 Pro 2 | adventurer | 3 | arm-linux | 150x150x150 | 1 | camera, touchscreen | Legacy TCP-only (port 8899, no HTTP API) |
 | `0x001e` | 30 | Adventurer 4 Pro | adventurer-4 | 4 | arm-allwinner | 220x200x250 | 1 | camera, LED, touchscreen | Allwinner SoC; TCP-only (no HTTP API); EOL on sz3dp |
 | `0x001f` | 31 | Guider 3 Ultra | guider | 3 | ARM† | — | 1 | camera, touchscreen | Firmware on both sz3dp + VoxelShare; PID from Orca slicer device table |
-| `0x0023` | 35 | Adventurer 5M | adventurer-5m | 5 | klipper | 220x220x220 | 1 | touchscreen | Base model (no camera/LED/TVOC); PID confirmed from `flashforge_init.sh` |
+| `0x0023` | 35 | Adventurer 5M | adventurer-5m | 5 | klipper | 220x220x220 | 1 | touchscreen | Base model (no camera/LED/TVOC); PID confirmed from `flashforge_init.sh` and from firmware 3.2.7 / 5.1.8 |
 | `0x0024` | 36 | Adventurer 5M Pro | adventurer-5m | 5 | klipper | 220x220x220 | 1 | camera, LED, air filter, touchscreen | Built-in camera + LED + TVOC; separate PID from base 5M |
 | `0x0025` | 37 | Guider 4 | guider | 4 | klipper | 300x250x340 | 1 | touchscreen | Similar platform to AD5X |
 | `0x0026` | 38 | Adventurer 5X (AD5X) | adventurer-5x | 5 | klipper | 220x220x220 | 1 | touchscreen | IFS (Intelligent Filament Station); camera/LED optional |

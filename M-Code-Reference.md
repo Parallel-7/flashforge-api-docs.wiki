@@ -101,6 +101,14 @@ Mac Address:XX:XX:XX:XX:XX:XX
 ok
 ```
 
+**Field notes:**
+
+- Every line ends with CRLF. The `Mac Address` line has a trailing space before the CRLF.
+- `Machine Type` is fixed per model. The 5M Pro sends `Flashforge Adventurer 5M Pro`. The base 5M sends `Flashforge Adventurer 5M`.
+- `Machine Name` returns the configured printer name, not a fixed model label.
+- `Firmware` returns only the version number, without the build date.
+- `X`, `Y`, and `Z` share one line.
+
 #### M105 - Get Temperatures
 
 **Response (Modern Format):**

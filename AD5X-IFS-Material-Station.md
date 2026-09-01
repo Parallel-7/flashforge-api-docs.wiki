@@ -652,7 +652,7 @@ Content-Type: application/json
 
 | Argument | Values | Description |
 |----------|--------|-------------|
-| axis | string | Accepted but discarded; `extrudeCtrl_cmd` always drives the extruder (E) axis. Confirmed by tracing the firmware: the slot forwards only `delta` to `Settings::moveEAxis(float)`. |
+| axis | string | Accepted but discarded. `extrudeCtrl_cmd` always drives the extruder (E) axis. Only `delta` reaches the motion handler. |
 | delta | float | Filament length in mm (positive = extrude, negative = retract) |
 
 ### homingCtrl_cmd - Manual Homing

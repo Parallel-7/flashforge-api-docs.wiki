@@ -67,14 +67,23 @@ printNow: "true"
 
 ### Authentication Errors
 
-Invalid credentials return HTTP 200 with error code 3:
+Invalid credentials return HTTP 200 with error code 1:
 
 ```json
 {
-  "code": 3,
-  "message": "Unauthorized"
+  "code": 1,
+  "message": "SN is different"
 }
 ```
+
+```json
+{
+  "code": 1,
+  "message": "Access code is different"
+}
+```
+
+A missing or non-string field returns `code: -1` with `Parameters is error`.
 
 
 ## Legacy TCP Authentication
@@ -137,5 +146,5 @@ Content-Type: application/json
 
 {"serialNumber":"SNADVA5MXXXXX","checkCode":"wrong"}
 
-Response: {"code":3,"message":"Unauthorized"}
+Response: {"code":1,"message":"Access code is different"}
 ```

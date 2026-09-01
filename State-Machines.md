@@ -29,18 +29,24 @@ Applications should normalize printer status into these high-level states for co
 
 ### State Mapping
 
+The table lists the values that 5M-series firmware produces. The paused state is spelled `pause`. The values `working`, `paused`, and `building` do not occur on 5M-series firmware.
+
 | Internal Status | `/detail` Value | Unified State | Notes |
 |-----------------|-----------------|---------------|-------|
 | Ready | `ready` | IDLE | Printer idle and ready |
-| Building | `building`, `working`, `printing` | PRINTING | Main printing state |
+| Printing | `printing` | PRINTING | Main printing state |
 | Busy | `busy` | BUSY | Non-printing operation |
-| Pause | `pause`, `paused` | PAUSED | Job suspended |
+| Pause | `pause` | PAUSED | Job suspended |
 | Error | `error` | ERROR | Fault condition |
 | Completed | `completed` | IDLE | Job finished successfully |
 | Canceling | `canceling`, `cancel` | BUSY | Transient state during stop |
 | Heating | `heating` | PRINTING | Pre-print heating phase |
 | Pausing | `pausing` | PRINTING | Transition to paused |
 | Calibration | `calibrate_doing` | BUSY | Calibration in progress |
+| Downloading | `downloading` | BUSY | Receiving a file or job |
+| Cloud slicing | `cloud_slicing` | BUSY | Firmware 5.x only |
+| Sending | `sending` | BUSY | Firmware 5.x only |
+| Unzipping | `unzipping` | BUSY | Firmware 5.x only |
 
 > **Print time and ETA:** the firmware freezes `estimatedTime` while the printer is paused, heating, or in an error state. Derive a completion time only when `status` is printing. See [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
 

@@ -34,6 +34,8 @@ The Creator 5 / 5 Pro ships with its **own** 24-color filament palette and a 21-
 | 23 | Light Gray | `#BEBEBE` | `#BCBCBC` | ● |
 | 24 | Black | `#1B1B1B` | `#161616` | ● |
 
+The table numbers start at 1. The printer stores colors as zero-based indexes internally. `msConfig_cmd` matches the `rgb` text against this table and stores the index. It keeps index 0 (White) when the text matches no entry. Send the hex string with the `#`. See [`msConfig_cmd`](Creator-5-Series#control-command-set).
+
 ## 21-Material List 
 
 ```

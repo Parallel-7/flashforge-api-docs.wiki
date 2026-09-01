@@ -12,14 +12,21 @@ The Creator 5 and Creator 5 Pro are **4-head CoreXY tool-changers** in the 5M/AD
 | Tool heads (extruders) | 4 | 4 |
 | Material station (4-slot) | Yes | Yes |
 | Built-in camera | Yes | Yes |
-| Heated chamber | **No** | **Yes** (set/read, max 80 °C, controllable) |
-| Air filtration / aux fans | No | Yes (present, **not API-controllable**) |
-| TVOC sensor | No | Yes (read-only) |
-| Door sensor | No (cosmetic `doorStatus`) | Yes |
+| Chamber LED (`lightControl_cmd`) | Yes | Yes |
+| Heated chamber | **No** | **Yes** (set/read, API-controllable — see [Chamber Heater](#chamber-heater)) |
+| Chamber fans / filtration | No | Yes. The printer controls them itself. **No API control** |
+| `tvoc` field in `/detail` | Always `0` | Always `0` |
+| Door sensors | **No** — `doorStatus` is not meaningful | **Yes** — front door + top lid |
+
+> **TVOC:** the `/detail` `tvoc` field is always `0` on both models. The printer reports no air-quality reading over the API. Do not build a TVOC display on this field.
+>
+> **Door:** both models run the same two-sensor `doorStatus` logic. The field reports `"close"` only when both sensors read closed. The base Creator 5 ships no door sensors, so treat its value as not meaningful. The Pro sensors sit on the front door and the top lid.
 
 > **Camera:** the MJPEG stream on port 8080 works on both models, but it cannot be started or stopped through the API — `streamCtrl_cmd` is a no-op across the whole series.
 
 Both models share productType `0x5A02`; the **PID is the only reliable family discriminator** (see [Printer PIDs](Printer-PIDs)). Build volume reported by `/detail` `measure` is **256×256×256** (the `310x260x270` value seen in the update-checker JSON is stale — trust the on-device value).
+
+> **Model identification:** each model runs its own firmware build. The printer holds no Pro/non-Pro switch at runtime. Use the PID (40 vs 41) or the `/detail` `model` string to tell the models apart. Every shared endpoint behaves the same on both models, except the chamber heater described below.
 
 ## Firmware Coverage
 
@@ -28,6 +35,7 @@ Both models share productType `0x5A02`; the **PID is the only reliable family di
 | 1.7.8 (base) | Creator 5 | `endpoints_creator5_1.9.2.yaml` |
 | 1.9.2 | Creator 5 Pro | `endpoints_creator5_1.9.2.yaml` |
 | 1.9.4 | Creator 5 / Creator 5 Pro | Same as 1.9.2 |
+| 1.9.6 / 1.9.8 | Creator 5 / Creator 5 Pro | Same as 1.9.2 — verified against both binaries |
 
 Architecture: MIPS32 LE (Ingenic), Klipper-based. Firmware is distributed via **VoxelShare only** (not sz3dp).
 
@@ -46,7 +54,9 @@ The Creator 5 runs the same HTTP API stack as the 5M/AD5X, but it is the **only 
 Identical model to the rest of the 5M family (see [Authentication](Authentication) and [Discovery Protocol](Discovery-Protocol)):
 
 - Every handler gates on **LAN mode** (`{code:-2,"Lan mode error"}` if disabled), then validates `serialNumber` + `checkCode`. Credentials are sent on **every** request — there is no session token.
+- Credential failures return precise codes: wrong serial number → `{code:1,"SN is different"}`; wrong check code → `{code:1,"Access code is different"}`; missing or malformed fields → `{code:-1,"Parameters is error"}`.
 - UDP discovery uses the standard 276-byte FlashForge packet with the PID at offset `0x88`, so the printer is discoverable without an IP scan.
+- **The discovery datagram still advertises TCP port 8899.** The Creator 5 has no TCP service. Do not use that field to pick a transport. Use the HTTP port field (8898) and the model PID instead.
 
 ## HTTP Endpoints
 
@@ -108,9 +118,9 @@ Matching is still possible **at upload time**, where the client parses the `.3mf
 | `cmd` | Args | Notes |
 |-------|------|-------|
 | `temperatureCtl_cmd` | `platform, rightNozzle, leftNozzle, chamber, nozzles[4]` | Per-tool temps — see [Temperature Control](#temperature-control) |
-| `printerCtl_cmd` | `zAxisCompensation` (float), `speed`, `chamberFan`, `coolingFan` | Partial update; sentinel `-200` |
+| `printerCtl_cmd` | `zAxisCompensation` (float), `speed`, `chamberFan`, `coolingFan` | Partial update; sentinel `-200`. For `zAxisCompensation`, send `-100` to reset the offset to `0.0` |
 | `lightControl_cmd` | `status: open/close` | Chamber LED |
-| `circulateCtl_cmd` | `internal, external: open/close` | Accepted but **does not actuate the fans** on the Pro; the base Creator 5 has no filtration at all. Read TVOC only (Pro) |
+| `circulateCtl_cmd` | `internal, external: open/close` | Accepted but **does not actuate any fan on either model**. On the Pro the printer drives its chamber fans itself. Read `chamberFanSpeed` in `/detail` if you need the state |
 | `jobCtl_cmd` | `action: pause/continue/cancel` | Print job control |
 | `stateCtrl_cmd` | `action` (e.g. `setClearPlatform`) | |
 | `msConfig_cmd` | `{slot, mt, rgb}` | Slot **metadata only** — see note |
@@ -120,13 +130,15 @@ Matching is still possible **at upload time**, where the client parses the `.3mf
 | `delayClose_cmd` | auto-shutdown + time | Cloud/app-originated |
 | `userProfile_cmd` | account mgmt | Not printer control |
 
-> **`msConfig_cmd`** wire keys are **`{slot, mt, rgb}`** (the `#` is stripped from `rgb`), the same as the AD5X. Do **not** send `materialName` / `materialColor` (those are the internal C++ parameter names, not wire keys). Unlike the AD5X there is **no `ms_cmd`** — the Creator 5 has no slot load/unload command.
+> **`msConfig_cmd`** wire keys are **`{slot, mt, rgb}`**. Do **not** send `materialName` / `materialColor` (those are the internal C++ parameter names, not wire keys). Unlike the AD5X there is **no `ms_cmd`** — the Creator 5 has no slot load/unload command.
+>
+> **`rgb` must carry the leading `#`.** Send one of the 24 palette strings from [Creator-5-Filament-Palette](Creator-5-Filament-Palette) exactly, for example `"#4CAAF8"`. The printer compares the whole string against its palette. It does not strip the `#`, and the comparison is exact. Lower-case hex does not match. A value that matches no palette entry still succeeds, and the printer stores color index 0 (`#FFFFFF`) instead. The same rule applies to `mt`: send a material name from the palette page exactly. The printer stores the palette index, not the text you send. Not yet verified on hardware.
 
 ### Absent commands (7) — silently no-op
 
 `moveCtrl_cmd`, `homingCtrl_cmd`, `extrudeCtrl_cmd`, `ms_cmd`, `ipdMs_cmd`, `ipdMsConfig_cmd`, `errorCodeCtrl_cmd`.
 
-These are the commands the AD5X firmware dispatches and the Creator 5 does not.
+These are the commands the AD5X firmware dispatches and the Creator 5 does not. None of the seven strings exists in the Creator 5 firmware at all.
 
 This means **no axis home/jog/move, no manual extrude, no slot load/unload, and no error-clear command** over the API. These are a permanent limitation unless you root the printer and use Moonraker directly.
 
@@ -156,9 +168,9 @@ The "off" value differs between the scalar fields and the per-tool `nozzles` arr
 | Field | No change | Off | Set target |
 |-------|-----------|-----|------------|
 | `platform`, `chamber` | `-200` | `-100` | target °C |
-| each `nozzles[]` element | `-200` | **`0`** | target °C |
+| each `nozzles[]` element | any negative value (`-200`, `-100`, …) | **`0`** | target °C |
 
-> **To turn a tool head off, set its `nozzles[]` element to `0`** — not `-100`. The per-tool array only treats `0` as off; a `-100` there is ignored and the tool keeps heating. (`-100` turns off the scalar `platform` / `chamber` fields only.)
+> **To turn a tool head off, set its `nozzles[]` element to `0`** — not `-100`. The printer applies any negative value in the array as "no change". A tool that heats keeps its target. (`-100` turns off the scalar `platform` / `chamber` fields only.)
 
 ### Hard constraint
 
@@ -168,10 +180,17 @@ Read back per-tool temperatures from `/detail` `nozzleTemps[4]` / `nozzleTargetT
 
 ## Chamber Heater
 
-Only the **Creator 5 Pro** has a heated chamber (max **80 °C**), and chamber heating is **verified working and API-controllable** on the Pro. The **base Creator 5 has no chamber heater at all**.
+Only the **Creator 5 Pro** has a heated chamber, and chamber heating is **verified working and API-controllable** on the Pro. The **base Creator 5 has no chamber heater at all**.
 
 - **Creator 5 Pro:** set / clear the target with the `chamber` field of `temperatureCtl_cmd` — a target up to 80 °C to heat, `-100` to turn off, or `-200` to leave unchanged. Read the live temperature from `/detail` `chamberTemp` and the current target from `chamberTargetTemp`.
 - **Base Creator 5:** no heater. `/detail` `chamberTemp` reports the sentinel **`-108`** (no sensor), and the `chamber` control field is silently ACKed with no effect.
+
+### Pro chamber behavior details
+
+- The rated chamber limit is **80 °C**. The API itself applies no limit. Send targets within the rated range. Behavior above 80 °C is not yet verified on hardware.
+- When you set a chamber target, the printer also starts its chamber heat fan and chamber loop fan. When you clear the target, the printer stops both fans. You cannot control these fans yourself.
+- When a print starts, the printer sets the chamber fans by material. If any tool uses ABS or ASA, it runs the chamber heat fan. Otherwise it runs the chamber circulation fan.
+- After a pause, the printer resumes only when the chamber is back near its target. The resume window is about 3 °C below the target. A Pro with a hot chamber can hold a resume for several minutes.
 
 ## Print Workflow
 
@@ -224,6 +243,8 @@ Files are saved to **`/usr/data/gcodes`**. Pre-flight gates: LAN mode (`{code:-2
 
 Maximum 4 mappings. For a single-tool print, **omit `materialMappings` entirely**.
 
+`/printGcode` response codes: `0` = print started; `2` = `"Printer is Busy."` (the printer must be idle); `3` = `"File does not exist."`; `-1` = `fileName` or `levelingBeforePrint` missing or malformed.
+
 ### Job control
 
 `POST /control` with `jobCtl_cmd` and `action` = `pause` / `continue` / `cancel`.
@@ -239,6 +260,7 @@ The Creator 5 `/detail` is the AD5X schema plus these additions (full live examp
 | `model` | Model name, e.g. `"Creator 5 Pro"` |
 | `nozzleModel`, `name`, `macAddr`, `location` | Identity fields |
 | `estimatedLeftWeight` / `estimatedRightWeight` | Filament weight estimates |
+| `chamberFanSpeed` / `coolingFanSpeed` | Chamber fan and cooling fan speed states. Read-only |
 | `zAxisCompensation` | Current Z-offset |
 
 > **Print time fields:** `estimatedTime` (remaining, seconds) and `printDuration` (elapsed, seconds) are part of the standard `/detail` schema, not Creator 5 additions. Their semantics and correct ETA derivation are documented in [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
@@ -247,7 +269,13 @@ The Creator 5 `/detail` is the AD5X schema plus these additions (full live examp
 
 > **`hasMatlStation` is AD5X-only.** The raw firmware `hasMatlStation` field is **omitted on the Creator 5 Pro** even when the 4-slot station is present. Derive material-station capability from `slotCnt` / `slotInfos`, **never** from `hasMatlStation`.
 >
-> Similarly, the `/product` capability flags (`chamberTempCtrlState`, `lightCtrlState`, `internalFanCtrlState` / `externalFanCtrlState`) are **unreliable** on the Creator 5 — decide features from the model/PID, not these flags.
+> The `/product` capability flags (`chamberTempCtrlState`, `lightCtrlState`, `internalFanCtrlState` / `externalFanCtrlState`) are **fixed values, not hardware readings**. Both models return the same set: `nozzleTempCtrlState=1`, `chamberTempCtrlState=1`, `platformTempCtrlState=1`, `lightCtrlState=1`, `internalFanCtrlState=0`, `externalFanCtrlState=0`. Decide features from the model/PID, never from these flags.
+>
+> **`/detail` fan fields are fixed too.** `internalFanStatus` and `externalFanStatus` always report `"close"` on both models. Treat them as unused.
+>
+> **`doorStatus` comes from two sensors.** The field reports `"close"` only when both door sensors read closed. If either reads open, the field reports `"open"`. Both models use the same logic. The base Creator 5 ships no door sensors, so treat its value as not meaningful.
+>
+> When `errorCode` is `E0162`, `E0163`, or `E0164`, `/detail` reports `status` as `"error"`.
 
 > **Active toolhead has no confirmed HTTP signal.** The firmware tracks the active extruder internally, but it is not exposed in `/detail` and no `/control` command selects a tool. `matlStationInfo.currentSlot` is an *unconfirmed* candidate proxy — label any UI built on it as "derived," not authoritative.
 
@@ -266,6 +294,7 @@ The Creator 5 has its **own** 24-color palette and 21-material list, firmware-co
 ## See Also
 
 - [Creator 5 Filament Palette](Creator-5-Filament-Palette) — 24-color palette + 21-material list
+- [Creator 5 VDS Drying Box](Creator-5-VDS-Drying-Box) — serial accessory behind the printer
 - [Printer PIDs](Printer-PIDs) — PID 40 / 41 model identification
 - [HTTP REST API](HTTP-REST-API) — shared endpoint reference
 - [Capability Matrix](Capability-Matrix) — cross-model feature support

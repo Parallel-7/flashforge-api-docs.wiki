@@ -56,11 +56,13 @@ All responses use a standard JSON envelope:
 | Code | Message | Description |
 |------|---------|-------------|
 | 0 | Success | Operation completed successfully |
-| 1 | Error | Generic error occurred |
-| 2 | Invalid parameter | Request payload contains invalid parameters |
-| 3 | Unauthorized | Authentication failed (invalid serial or check code) |
-| 4 | Not found | Requested resource or file not found |
-| 5 | Busy | Printer is busy with another operation |
+| -1 | Parameters is error | A required field is missing, has the wrong type, or the body is not valid JSON |
+| 1 | SN is different | The serial number does not match the printer |
+| 1 | Access code is different | The check code does not match the printer |
+| 2 | Printer is Busy. | The printer is not idle (`/printGcode` only) |
+| 3 | File does not exist. | The named file is not on printer storage (`/printGcode` only) |
+
+`/control` always answers `{code:0, message:"Success"}` once authentication passes. The response confirms dispatch only. An unknown command name is ignored and still answers Success.
 
 ## Endpoints
 
@@ -94,7 +96,7 @@ Content-Type: application/json
     "cameraStreamUrl": "http://10.0.0.43:8080/?action=stream",
     "chamberFanSpeed": 100,
     "chamberTargetTemp": 0,
-    "chamberTemp": 45,
+    "chamberTemp": 0,
     "coolingFanSpeed": 100,
     "cumulativeFilament": 120.5,
     "cumulativePrintTime": 1234,
@@ -162,7 +164,17 @@ Content-Type: application/json
 | firmwareVersion | string | Firmware version string |
 | name | string | Printer name |
 | pid | int | Product ID — canonical model identifier. Firmware reports it as a **hex string** (parse base-16). 35 = 5M, 36 = 5M Pro, 38 = AD5X. Most reliable model detector; see [Printer PIDs](Printer-PIDs). |
-| tvoc | int | TVOC level (5M Pro only) |
+| measure | string | Build volume, e.g. `220X220X220`. Fixed per model |
+| nozzleCnt | int | Extruder count. Fixed at 1 on the 5M series |
+| nozzleStyle | int | Nozzle style flag. Fixed at 0 on the 5M series |
+| doorStatus | string | Fixed at `close` on the 5M series. The 5M has no door sensor |
+| tvoc | int | TVOC sensor value. The field is present on all models. The base 5M and the Creator 5 series report the fixed value 0. Base-5M value not yet verified on hardware |
+| cameraStreamUrl | string | MJPEG stream URL. The field is present on all models. It is empty when no camera is installed. It fills in when a camera accessory is active |
+| chamberFanSpeed | int | Chamber fan speed, percent (0–100). `0` when no print is active |
+| chamberTemp / chamberTargetTemp | int | Fixed at `0` on the 5M series. The 5M Pro has a chamber, but the firmware does not report a chamber temperature sensor |
+| coolingFanSpeed | int | Part-cooling fan speed, percent (0–100). `0` when no print is active |
+| autoShutdown | string | Auto-shutdown switch state ("open" or "close") |
+| autoShutdownTime | int | Auto-shutdown delay in the unit shown on the printer screen |
 
 ### Print Time Fields: `estimatedTime` and `printDuration`
 
@@ -239,6 +251,8 @@ Content-Type: application/json
 |-------|-------|-------------|
 | 0 | Not available/controllable | Feature not present |
 | 1 | Available/controllable | Feature is present |
+
+**Model note (base 5M):** on the Adventurer 5M the response never changes. The printer returns fixed values: `nozzleTempCtrlState: 1`, `platformTempCtrlState: 1`, and `0` for `chamberTempCtrlState`, `lightCtrlState`, `internalFanCtrlState`, and `externalFanCtrlState`. The values do not change when accessories are installed.
 
 > ⚠️ **Note:** The `/product` `*CtrlState` flags are **NOT a reliable** indicator of hardware capabilities. Across models and firmware versions, FlashForge firmware may report `1` for absent hardware. It may also report `0` for present hardware. Do not use these flags as the source of truth. Instead, identify the model via `/detail` `pid` (see [Printer PIDs](Printer-PIDs)) and consult the [Capability Matrix](Capability-Matrix).
 
@@ -334,8 +348,8 @@ Adjusts printer settings during an active print.
     "args": {
       "speed": 100,
       "zAxisCompensation": 0.1,
-      "chamberFan": 255,
-      "coolingFan": 255
+      "chamberFan": 100,
+      "coolingFan": 100
     }
   }
 }
@@ -344,9 +358,11 @@ Adjusts printer settings during an active print.
 | Argument | Range | Description |
 |----------|-------|-------------|
 | speed | 50–500 | Print speed percentage (50–150 for 5M/Pro, up to 500 for AD5X) |
-| zAxisCompensation | -5.0 to +5.0 | Z-axis offset (mm) |
-| chamberFan | 0-255 | Chamber fan speed (0=off) |
-| coolingFan | 0-255 | Cooling fan speed (0=off) |
+| zAxisCompensation | -5.0 to +5.0 | Z-axis offset (mm). The printer ignores values outside this range |
+| chamberFan | 0-100 | Chamber fan speed, percent (0=off, 100=full). The printer clamps values above 100 to 100 |
+| coolingFan | 0-100 | Part-cooling fan speed, percent (0=off, 100=full). The printer clamps values above 100 to 100 |
+
+> Fan values are **percent (0–100)** on this endpoint. Do not send 0–255 here. The 0–255 scale applies only to the TCP `M106` command, not to `printerCtl_cmd`.
 
 **Important - Partial Updates:** Do not send default values (like 0) for fields you do not intend to change. Fields omitted from the payload are ignored (internally set to sentinel values like -200). Explicit values overwrite current settings.
 
@@ -373,7 +389,7 @@ Controls the printer's internal and external air circulation/filtration fans.
 | internal | "open", "close" | Internal circulation fan |
 | external | "open", "close" | External exhaust fan |
 
-**Availability:** 5M Pro only (internal/external fan hardware required).
+**Availability:** The command is accepted on the 5M series and the AD5X. Only the 5M Pro has factory fan hardware. The base 5M returns Success but actuates nothing.
 
 #### streamCtrl_cmd - Camera Stream Control
 
@@ -396,7 +412,7 @@ Controls the printer's integrated camera stream.
 |----------|--------|-------------|
 | action | "open", "close" | Start or stop the camera stream |
 
-**Availability:** 5M Pro only (built-in camera required).
+**Availability:** The command is accepted on all 5M-series models. It actuates only when a camera is installed. On the 5M Pro the camera is built in. On the base 5M the camera is an accessory.
 
 #### stateCtrl_cmd - State Control
 
@@ -450,6 +466,8 @@ Sets target temperatures for nozzle, bed, and chamber.
 | chamber | 0-60, -100=off, -200=no change | Chamber temperature (C, if supported) |
 
 **Note:** Use -200 to leave a temperature unchanged (partial update). Use -100 or 0 to turn off a heater.
+
+**5M-series behavior:** the printer applies `platform` and `rightNozzle` only. It accepts `leftNozzle` and `chamber` without error and ignores them. A missing field means "no change".
 
 #### reName_cmd - Rename Printer
 
@@ -656,29 +674,9 @@ Initiates a print job for a file already on the printer's storage.
 
 **Method:** `POST`
 
-**Request body — firmware 3.1.3+ (modern, current), single-color / standard:**
+**Request body (5M / 5M Pro):**
 
-Firmware 3.1.3 and newer (including 3.2.7) **requires** the extended body. For single-color / non-material-station prints the material-station fields are sent disabled (empty):
-
-```http
-POST http://10.0.0.42:8898/printGcode
-Content-Type: application/json
-
-{
-  "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
-  "fileName": "Benchy.gcode",
-  "levelingBeforePrint": true,
-  "flowCalibration": false,
-  "useMatlStation": false,
-  "gcodeToolCnt": 0,
-  "materialMappings": []
-}
-```
-
-**Pre-3.1.3 (legacy) — minimal body:**
-
-Older firmware accepted only the four core fields. On 3.1.3+, this minimal body is rejected or misbehaves. Use this body only when you target pre-3.1.3 firmware:
+The 5M series reads two fields: `fileName` and `levelingBeforePrint`. Send this body on every 5M-series firmware version:
 
 ```http
 POST http://10.0.0.42:8898/printGcode
@@ -691,6 +689,10 @@ Content-Type: application/json
   "levelingBeforePrint": true
 }
 ```
+
+If either field is missing, the printer returns code -1. If the file is missing it returns code 3. If the printer is not idle it returns code 2.
+
+> **Note:** the material-station fields below (`flowCalibration`, `useMatlStation`, `gcodeToolCnt`, `materialMappings`) apply to the **AD5X only**. The 5M and 5M Pro firmware never reads them. The fields are harmless extras on a 5M, but they are not required on any 5M firmware version.
 
 **Request (AD5X multi-material):**
 
@@ -823,7 +825,7 @@ Content-Type: application/octet-stream
 
 ## Machine States
 
-The `status` field in `/detail` responses indicates the printer's operational state:
+The `status` field in `/detail` responses indicates the printer's operational state. The table below lists the values of 5M-series firmware:
 
 | Status | Description |
 |--------|-------------|
@@ -833,12 +835,17 @@ The `status` field in `/detail` responses indicates the printer's operational st
 | error | Error has occurred |
 | heating | Heating nozzle or platform |
 | printing | Actively printing |
-| working | Alternative printing state (same as printing) |
 | pausing | In process of pausing |
-| paused | Job paused |
+| pause | Job paused |
 | canceling | In process of canceling |
 | cancel | Job cancelled |
 | completed | Job finished successfully |
+| downloading | Receiving a file or job |
+| cloud_slicing | Cloud slicing in progress (firmware 5.x) |
+| sending | Sending data to the printer (firmware 5.x) |
+| unzipping | Extracting a received file (firmware 5.x) |
+
+The paused state is spelled `pause`. The values `working`, `paused`, and `building` do not exist on 5M-series firmware. Treat any unknown value as busy and keep polling.
 
 ## AD5X Extended Commands
 
