@@ -178,13 +178,15 @@ The value shows movement of the odometer roller. If the value stays 0 for the ac
 
 **Special:** F13 bypasses the IFS online check. Send it even when the IFS status flag is false.
 
-### F15 — Continue/Retry Operation
+### F15 — Return to Idle
 
-Sent when F13 field 3 returns 0x7F during load, unload, clamp, or release operations. After you send F15, resend the original command (F11/F24/F39) to retry.
+Force the IFS back to the idle state. The command stops the TMC motion and sets FFS_state to 5.
 
-**Format:** `F15` or `F15 C`
+**Format:** `F15`
 
-The printer also sends `F15 L1500 S<speed>` with length and speed parameters.
+The IFS ignores any text after the opcode. The stock host sends `F15`, `F15 C`, and `F15 L1500 S<speed>` at different call sites. All three have the same effect.
+
+**Recovery use:** Send F15 when F13 field 3 returns 0x7F. The IFS returns to idle. Then resend the command that failed (F11, F24, or F39).
 
 ### F19 — IFS Version/Probe (Heartbeat)
 
@@ -304,7 +306,7 @@ Only sent when the IFS present flag is true. The firmware displays the raw hex v
 | F11 | Exit filament (reverse) | `C<slot> L<length> S<speed>` | Yes |
 | F112 | Halt movement | (none) | No |
 | F13 | Query IFS status | (none) | N/A |
-| F15 | Continue/retry operation | (none), `C`, or `L<length> S<speed>` | No |
+| F15 | Return to idle | (none; extra text ignored) | No |
 | F19 | IFS version/probe | (none) | No |
 | F23 | Clear channel status | `C<slot>` (1–4) | No |
 | F24 | Clamp channel | `C<slot>` | Yes (max 20) |
