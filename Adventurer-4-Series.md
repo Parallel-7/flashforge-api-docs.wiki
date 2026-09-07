@@ -26,7 +26,7 @@ The Pro and Lite share the same TCP command set and protocol behavior. Both mode
 | Protocol | Port | Status |
 |----------|------|--------|
 | TCP Control | 8899 | Primary and only control interface |
-| UDP Discovery | 19000 | Multicast on 225.0.0.9 |
+| UDP Discovery | 8899 | Multicast on 225.0.0.9 (legacy protocol) |
 | Camera HTTP | 8080 | MJPEG stream (optional accessory) |
 | HTTP REST | 8898 | **Not available** |
 
@@ -120,28 +120,9 @@ All 33 commands supported by both the Pro and Lite:
 
 ## Discovery Protocol
 
-The Adventurer 4 series uses the legacy UDP discovery protocol.
+The Adventurer 4 series uses the legacy UDP discovery protocol only. The printer sends a 140-byte packet on multicast `225.0.0.9:8899`. See [Discovery Protocol](Discovery-Protocol) for the full packet format and parsing rules.
 
-| Property | Value |
-|----------|-------|
-| Multicast Address | 225.0.0.9 |
-| Port | 19000 |
-| Packet Size | 140 bytes (Big Endian) |
-
-### Packet Structure
-
-| Offset | Size | Type | Description |
-|--------|------|------|-------------|
-| 0x00 | 128 | char[] | Machine Name (null-terminated) |
-| 0x80 | 4 | bytes | Padding |
-| 0x84 | 2 | uint16 | Command Port (typically 8899) |
-| 0x86 | 2 | uint16 | Vendor ID |
-| 0x88 | 2 | uint16 | Product ID (Pro: 0x001E, Lite: 0x0016) |
-| 0x8A | 2 | uint16 | Status Code (0=Ready, 1=Busy) |
-
-**Important:** The 140-byte legacy discovery packet does **not** contain the serial number. Retrieve the serial number via TCP `~M115` after connecting.
-
-See [Discovery Protocol](Discovery-Protocol) for the complete discovery specification.
+**Important:** The legacy packet does not have the serial number. Connect over TCP and send `~M115` to get it.
 
 ## Camera
 

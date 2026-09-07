@@ -122,16 +122,9 @@ All control goes through TCP port 8899. The printer uses text-based G/M codes pr
 
 ## Discovery
 
-Adventurer 3 printers respond to the legacy discovery protocol:
+Adventurer 3 printers use the legacy UDP discovery protocol only. See [Discovery Protocol](Discovery-Protocol) for the full packet format and parsing rules.
 
-**Probe:**
-```
-Send UDP packet to: 225.0.0.9:8899
-```
-
-**Response:** 140-byte packet with machine name at offset 0
-
-**Important:** Serial number is NOT included in discovery packet. Query via `~M115` after TCP connection.
+**Important:** The discovery packet does not have the serial number. Connect over TCP and send `~M115` to get it.
 
 ## Camera Access
 

@@ -6,12 +6,12 @@ FlashForge printers use UDP-based discovery protocols to announce their presence
 
 | Family | Protocol Type | Ports | Packet Size | Key Identifier |
 |--------|---------------|-------|-------------|----------------|
-| Modern (5M / 5M Pro / AD5X) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276-280 bytes | Serial Number (Offset 0x92) |
+| Modern (5M / 5M Pro / AD5X / Creator 5) | UDP Broadcast & Multicast | 19000 (Multi), 48899 (Broad) | 276-280 bytes | Serial Number (Offset 0x92) |
 | Legacy (A3 / A4 Pro) | UDP Multicast | 8899 | 140 bytes | Machine Name (Offset 0x00) |
 
 **Multicast Group:** `225.0.0.9`
 
-## Modern Protocol (5M / 5M Pro / AD5X)
+## Modern Protocol (5M / 5M Pro / AD5X / Creator 5)
 
 ### Discovery Mechanism
 
@@ -30,8 +30,9 @@ Modern printers listen on both multicast and broadcast addresses:
 |----------|-------------|
 | 3.x (5M / 5M Pro / AD5X) | 276 bytes (0x114) |
 | 5.x (5M / 5M Pro) | 280 bytes (0x118) |
+| Creator 5 / Creator 5 Pro (all firmware) | 276 bytes (0x114) |
 
-Firmware 5.x appends four trailing bytes after the Serial Number field. Check the length as "276 or more". Never check for one exact size.
+Firmware 5.x appends four trailing bytes after the Serial Number field. Check the length as "276 or more". Never check for one exact size. Creator 5 and Creator 5 Pro always send 276 bytes.
 
 ### Packet Structure
 
@@ -41,20 +42,19 @@ Total Size: **276 bytes (0x114)** on firmware 3.x. **280 bytes (0x118)** on firm
 |--------|------|------|-------------|
 | 0x00 | 128 | char[] | Machine Name (null-terminated) |
 | 0x80 | 4 | bytes | Padding (zeroed) |
-| 0x84 | 2 | uint16 | Command Port (TCP) - typically 8899 |
+| 0x84 | 2 | uint16 | Command Port (TCP), typically 8899. Creator 5 and Creator 5 Pro report 8899 here. They run no TCP server. Use the HTTP/Event port instead |
 | 0x86 | 2 | uint16 | VID - typically 0x2B71 |
 | 0x88 | 2 | uint16 | PID - model specific, see [Printer PIDs](Printer-PIDs) |
-| 0x8A | 2 | uint16 | Status Code - control-session state, 0 is the default. Do not use it as a ready/busy/error indicator |
-| 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02). The base 5M and the 5M Pro share the same product type. Use the PID at 0x88 to tell them apart |
+| 0x8A | 2 | uint16 | Status Code - 0=Ready, 1=Busy, 2=Error |
+| 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02). Every 5M-platform model uses this value, including AD5X and Creator 5. Use the PID at 0x88 to tell the models apart |
 | 0x8E | 2 | uint16 | HTTP/Event Port - typically 8898 |
-| 0x90 | 1 | uint8 | Connect Mode flag (0=LAN-only mode, 1=cloud mode). Polarity confirmed in firmware, not yet verified on hardware |
-| 0x91 | 1 | uint8 | Reserved (always 0) |
+| 0x90 | 2 | bytes | Reserved |
 | 0x92 | 128 | char[] | Serial Number (null-terminated) |
-| 0x112 | 2+ | bytes | Firmware 3.x: padding. Firmware 5.x: product type repeated (2 bytes), fixed 0x01 (1 byte), padding |
+| 0x112 | 2+ | bytes | Firmware 3.x and Creator 5: padding. Firmware 5.x (5M / 5M Pro): product type repeated (2 bytes), fixed 0x01 (1 byte), padding |
 
 ### Status Code Field
 
-The status code at 0x8A tracks the remote-control session, not the print job. The printer sets it when a client connects or disconnects through the TCP control port. Value 0 is the default state with no control client attached. Do not map this field to ready, busy, or error. Read the print state from `/detail` `status` instead.
+The status code at 0x8A shows basic printer state: `0` = Ready, `1` = Busy, `2` = Error. The printer updates this value only in a new discovery packet. This is a snapshot, not a live push. Poll `/detail` `status` for the current state.
 
 ### Detection Logic
 
@@ -85,7 +85,7 @@ Total Size: **140 bytes** (Big Endian)
 | 0x84 | 2 | uint16 | Command Port (TCP) - typically 8899 |
 | 0x86 | 2 | uint16 | Vendor ID - typically 0x2B71 |
 | 0x88 | 2 | uint16 | Product ID - e.g., 0x001D |
-| 0x8A | 2 | uint16 | Status Code (0=Ready) |
+| 0x8A | 2 | uint16 | Status Code (0=Ready, 1=Busy, 2=Error) |
 
 ### Detection Logic
 
@@ -143,7 +143,6 @@ For legacy printers, initiate a TCP connection to retrieve the serial number.
 | Status Code | Yes (offset 0x8A) | Yes (offset 0x8A) |
 | VID/PID | Yes (offsets 0x86, 0x88) | Yes (offsets 0x86, 0x88) |
 | Product Type | Yes (offset 0x8C) | No |
-| LAN Mode | Yes (offset 0x90, 1 byte) | No |
 
 ## Troubleshooting
 

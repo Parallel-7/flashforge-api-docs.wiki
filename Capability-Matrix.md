@@ -163,11 +163,7 @@ The 5M firmware includes the camera stream server. It serves port 8080 only when
 
 ## Discovery Protocol
 
-| Feature | A3 Series | A4 Series | 5M Series | AD5X |
-|---------|-----------|--------|-----------|------|
-| Modern Discovery (276+ bytes) | No | No | Yes | Yes |
-| Legacy Discovery (140 bytes) | Yes | Yes | Yes | Yes |
-| Serial Number in Discovery | No | No | Yes | Yes |
+See [Discovery Protocol](Discovery-Protocol) for the full packet format, ports, and parsing rules. Creator 5 / Creator 5 Pro discovery support is listed under [Creator 5 / 5 Pro](#creator-5--5-pro-http-only).
 
 ## Detail Response Fields
 

@@ -11,10 +11,12 @@ FlashForge printers use different authentication models. The model depends on th
 | Adventurer 5M | CheckCode | None |
 | Adventurer 5M Pro | CheckCode | None |
 | AD5X | CheckCode | None |
+| Creator 5 | CheckCode | Not available (no TCP service) |
+| Creator 5 Pro | CheckCode | Not available (no TCP service) |
 
 ## LAN HTTP API Authentication
 
-**Applicability:** Adventurer 5M, 5M Pro, AD5X
+**Applicability:** Adventurer 5M, 5M Pro, AD5X, Creator 5, Creator 5 Pro
 
 Modern printers use a static shared secret authentication model for the HTTP REST API.
 
@@ -67,7 +69,18 @@ printNow: "true"
 
 ### Authentication Errors
 
-Invalid credentials return HTTP 200 with error code 1:
+The HTTP status is always 200, even on failure. Check the `code` field in the JSON body instead.
+
+If LAN mode is off, the response has `code: -2`:
+
+```json
+{
+  "code": -2,
+  "message": "Lan mode error"
+}
+```
+
+If credentials are wrong, the response has `code: 1`:
 
 ```json
 {
@@ -83,7 +96,7 @@ Invalid credentials return HTTP 200 with error code 1:
 }
 ```
 
-A missing or non-string field returns `code: -1` with `Parameters is error`.
+If a field is missing or not a string, the response has `code: -1` and message `Parameters is error`.
 
 
 ## Legacy TCP Authentication
@@ -118,6 +131,13 @@ Only one control session can be active at a time. If `M601 S1` fails with "Contr
 ```
 HTTP API:  serialNumber + checkCode required
 TCP API:   No authentication (M601 S1 session only)
+```
+
+### Creator 5 / Creator 5 Pro
+
+```
+HTTP API:  serialNumber + checkCode required
+TCP API:   Not available (no TCP service)
 ```
 
 ### Legacy Printers (A3, A4 Pro)

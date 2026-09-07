@@ -36,6 +36,10 @@ The Creator 5 / 5 Pro ships with its **own** 24-color filament palette and a 21-
 
 The table numbers start at 1. The printer stores colors as zero-based indexes internally. `msConfig_cmd` matches the `rgb` text against this table and stores the index. It keeps index 0 (White) when the text matches no entry. Send the hex string with the `#`. See [`msConfig_cmd`](Creator-5-Series#control-command-set).
 
+### Matching a Custom Color
+
+If the user's color is not in the table, do not send it as-is. The printer stores index 0 (White) instead. Snap the color to its nearest palette entry before you send it. A perceptual method such as CIEDE2000 gives a better match than plain RGB distance.
+
 ## 21-Material List 
 
 ```
