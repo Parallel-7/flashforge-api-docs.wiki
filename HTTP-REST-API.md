@@ -635,7 +635,7 @@ Content-Type: application/json
 
 > **The AD5X is the only model that returns `gcodeListDetail`.** The Creator 5 series is newer hardware than the AD5X, but it reports *less* here. It reports no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
 >
-> A client cannot offer material matching for a file already on a Creator 5: `/detail` says what each slot holds, but nothing says what the file needs. If a client reconstructs the missing half from the slot report or the file name, it sends the printer a mapping the printer never described. Material matching on this model is possible only at upload. When the client uploads the file, it parses the `.3mf` itself and supplies `materialMappings` at print-start. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
+> The Creator 5 alone gives a client too little to match materials for a file that is already on the printer. `/detail` says what each slot holds, but nothing says what the file needs. If a client reconstructs the missing half from the slot report or the file name, it sends the printer a mapping the printer never described. The file half must come from the client's own copy of the `.3mf`. `/printGcode` applies `materialMappings` to any file on the printer, not only the most recent upload. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
 
 ### /gcodeThumb - Get File Thumbnail
 
@@ -692,7 +692,9 @@ Content-Type: application/json
 
 If either field is missing, the printer returns code -1. If the file is missing it returns code 3. If the printer is not idle it returns code 2.
 
-> **Note:** the material-station fields below (`flowCalibration`, `useMatlStation`, `gcodeToolCnt`, `materialMappings`) apply to the **AD5X only**. The 5M and 5M Pro firmware never reads them. The fields are harmless extras on a 5M, but they are not required on any 5M firmware version.
+> **Note:** the material-station fields below (`flowCalibration`, `useMatlStation`, `gcodeToolCnt`, `materialMappings`) apply to the **AD5X**. The 5M and 5M Pro firmware never reads them. The fields are harmless extras on a 5M, but they are not required on any 5M firmware version.
+>
+> **Creator 5 / 5 Pro:** the printer reads `materialMappings` and ignores `useMatlStation` and `gcodeToolCnt`. Send one mapping for every tool, single-tool prints included. Mappings take effect only for `.3mf` files. See [Creator 5 Series → Print Workflow](Creator-5-Series#print-workflow).
 
 **Request (AD5X multi-material):**
 
@@ -742,7 +744,7 @@ Content-Type: application/json
 | timeLapseVideo | boolean | AD5X only — capture time-lapse video |
 | useMatlStation | boolean | AD5X only — drive the material station (set `true` for multi-material) |
 | gcodeToolCnt | integer | AD5X only — number of tool channels in the gcode (1-4); equals `materialMappings` length |
-| materialMappings | array | AD5X only — tool→slot mapping objects (see below) |
+| materialMappings | array | AD5X and Creator 5 — tool→slot mapping objects (see below) |
 
 **Material mapping object:**
 
@@ -785,11 +787,13 @@ Uploads a file to the printer and optionally starts printing immediately.
 | flowCalibration | "true" or "false" (AD5X only) |
 | useMatlStation | "true" or "false" (AD5X only) |
 | gcodeToolCnt | Number of tools (AD5X only, integer as string) |
-| materialMappings | Base64-encoded JSON array (AD5X only) |
+| materialMappings | Base64-encoded JSON array (AD5X and Creator 5). On the Creator 5, send it only when `printNow` is `"true"` |
 | firstLayerInspection | "true" or "false" (AD5X only, firmware dependent) |
 | timeLapseVideo | "true" or "false" (AD5X only, firmware dependent) |
 
 > **Note:** Boolean headers use lowercase string values (`"true"`/`"false"`).
+>
+> **Creator 5 / 5 Pro:** the printer keeps upload mappings in memory until the next print ends. If an upload with `printNow: "false"` carries `materialMappings`, the mappings can apply to a later, unrelated print. Upload without mappings, then start the print with `/printGcode` and `materialMappings`. See [Creator 5 Series → Print Workflow](Creator-5-Series#print-workflow).
 
 **Request (5M/5M Pro):**
 

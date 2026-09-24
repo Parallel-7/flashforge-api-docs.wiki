@@ -105,9 +105,9 @@ Live-confirmed on a Creator 5 Pro (firmware 1.9.x, 2026-08-05). It is the printe
 | Thumbnail per file | ✅ `/gcodeThumb` | ✅ `/gcodeThumb` |
 | Material Station slot contents | ✅ `/detail` → `matlStationInfo` | ✅ `/detail` → `matlStationInfo` |
 
-**Material matching cannot be offered for a file already on a Creator 5.** The printer knows what is loaded in each slot (`/detail`), but will not say what the *file* needs, and both halves are required to map tools to slots. Do not synthesize the missing half. If you derive tools from the slot report or the file name, you create a mapping the printer never described. A client then sends that mapping to the printer as fact.
+**The printer does not say what a stored file needs.** The printer knows what is loaded in each slot (`/detail`), but it won't say which filaments a *file* uses. Material matching needs both halves. Do not synthesize the missing half. If you derive tools from the slot report or the file name, you create a mapping the printer never described. A client then sends that mapping to the printer as fact.
 
-Matching is still possible **at upload time**, where the client parses the `.3mf` itself and supplies `materialMappings` at print-start (see [Print Workflow](#print-workflow)). That is the only supported path on this model.
+The file half must come from the client's own copy of the `.3mf`. The client reads the filaments from the `.3mf` and sends `materialMappings` with the print request. `/printGcode` applies mappings to **any** file on the printer, not only the most recent upload. So a client that still has the `.3mf` can map a file that is already on the printer. Without that copy, the client can't offer material matching for the file. See [Print Workflow](#print-workflow).
 
 ## `/control` Command Set
 
@@ -194,9 +194,31 @@ Only the **Creator 5 Pro** has a heated chamber, and chamber heating is **verifi
 
 ## Print Workflow
 
-The Creator 5 splits the multi-tool workflow across **upload** and **print-start** differently from the AD5X. The upload flags the file as a material-station job. The **per-tool material mapping is supplied at print-start**, not in the upload header.
+**TLDR:** send a material mapping for every tool when you start a `.3mf` print. The recommended path has two steps: upload the file with `printNow: "false"`, then start it with `/printGcode` and `materialMappings`. You can also upload and start in one request, with `printNow: "true"` and a `materialMappings` header. **Never send mappings on an upload that doesn't start the print.**
 
-### 1. Upload — `POST /uploadGcode`
+A *material mapping* tells the printer which material-station slot feeds each tool in the file.
+
+### Mapping rules
+
+- **Mappings take effect only for `.3mf` files.** The printer reads each filament's slot from the slice information inside the `.3mf`. For a plain `.gcode` file, the printer ignores mappings.
+- **Send a mapping for every tool, including single-tool prints.** Without a mapping, each tool prints from the slot that matches its slicer filament number (filament 1 → slot 1, filament 2 → slot 2, and so on). The printer uses whatever is loaded in that slot.
+- Send a maximum of 4 mappings, one for each tool the plate uses.
+- `/printGcode` accepts mappings in the JSON body. `/uploadGcode` accepts them as a Base64-encoded header. Both use the same 5-field element (see [`materialMappings[]` element](#materialmappings-element-5-fields--same-shape-as-the-ad5x)).
+
+### Option A (recommended): upload, then start
+
+1. Send `POST /uploadGcode` with `printNow: "false"`. Do not send a `materialMappings` header.
+2. Send `POST /printGcode` with the file name and `materialMappings`.
+
+Step 2 works for any file on the printer. You can also use it alone to start a file that you uploaded earlier.
+
+### Option B: upload and start in one request
+
+Send `POST /uploadGcode` with `printNow: "true"` and a `materialMappings` header. The printer stores the file and starts the print with those mappings.
+
+> **Warning — do not send mappings on an upload that doesn't start the print.** The printer keeps upload mappings in memory until the next print ends. If an upload with `printNow: "false"` carries mappings, those mappings can apply to a later, unrelated print.
+
+### Upload — `POST /uploadGcode`
 
 `multipart/form-data`, field name `gcodeFile`, streamed. Accepts `.gcode` and `.3mf` (a `.3mf` is unzipped on-device to its embedded `.gcode`).
 
@@ -204,36 +226,38 @@ Request headers:
 
 ```
 serialNumber, checkCode, fileSize, printNow, levelingBeforePrint,
-flowCalibration, timeLapseVideo, useMatlStation, gcodeToolCnt, Expect: 100-continue
+flowCalibration, timeLapseVideo, useMatlStation, gcodeToolCnt,
+materialMappings, Expect: 100-continue
 ```
 
 - **Booleans are the strings `"true"` / `"false"`** (not `"1"` / `"0"`).
-- `useMatlStation` flags the file as a material-station job (clients set it `true`); `gcodeToolCnt` is the tool count (always ≥ 1).
-- There is **no `firstLayerInspection` header** (the field doesn't exist on the C5) and **no `materialMappings` header** — mapping happens at print-start.
+- `materialMappings` is a **Base64-encoded JSON array** of mapping elements. The format is the same as the AD5X upload header (see [AD5X Multi-Material Printing Workflow](AD5X-IFS-Material-Station#multi-material-printing-workflow)). The printer applies it only when the same upload starts the print (`printNow: "true"`). Send it only in that case.
+- The printer ignores `useMatlStation` and `gcodeToolCnt`. They have no effect on the Creator 5. Clients can still send them for compatibility with the AD5X.
+- There is **no `firstLayerInspection` header** (the field doesn't exist on the C5).
 
 Files are saved to **`/usr/data/gcodes`**. Pre-flight gates: LAN mode (`{code:-2}`), a cache drop, then a busy check (`{code:2,"Printer is busy"}`).
 
-### 2. Start print — `POST /printGcode`
+### Start print — `POST /printGcode`
 
 ```jsonc
 {
   "serialNumber": "...",
   "checkCode": "...",
-  "fileName": "model.gcode",     // required
+  "fileName": "model.3mf",       // required
   "levelingBeforePrint": true,   // required
   "flowCalibration": false,      // always sent, default false
   "timeLapseVideo": false,       // always sent, default false
-  "materialMappings": [ /* present ONLY for a multi-tool print */ ]
+  "materialMappings": [ /* one element per tool, single-tool prints included */ ]
 }
 ```
 
-`/printGcode` does **not** read `useMatlStation`, `gcodeToolCnt`, or `firstLayerInspection` — those belong to the upload request.
+`/printGcode` does **not** read `useMatlStation`, `gcodeToolCnt`, or `firstLayerInspection`. The printer ignores these fields on the upload request too.
 
 #### `materialMappings[]` element (5 fields — same shape as the AD5X)
 
 ```jsonc
 {
-  "toolId": 0,                    // gcode tool, 0-based (T0..T3)
+  "toolId": 0,                    // slicer filament number minus 1, 0-based (0..3)
   "slotId": 1,                    // physical material slot, 1-based (1..4)
   "materialName": "PLA",
   "toolMaterialColor": "#2E54DD", // #RRGGBB
@@ -241,7 +265,11 @@ Files are saved to **`/usr/data/gcodes`**. Pre-flight gates: LAN mode (`{code:-2
 }
 ```
 
-Maximum 4 mappings. For a single-tool print, **omit `materialMappings` entirely**.
+**`toolId` is the slicer filament number minus 1.** Filament 1 is `toolId` 0, filament 2 is `toolId` 1, and so on. `toolId` is **not** the position in the list of filaments that the plate uses. For example, a plate that uses filaments 1 and 3 has the `toolId` values 0 and 2, not 0 and 1.
+
+**`slotId` is 1-based (1–4).** Don't confuse it with the 0-based `toolId`.
+
+Send a maximum of 4 mappings. Send one for every tool, also for a single-tool print (see [Mapping rules](#mapping-rules)).
 
 `/printGcode` response codes: `0` = print started; `2` = `"Printer is Busy."` (the printer must be idle); `3` = `"File does not exist."`; `-1` = `fileName` or `levelingBeforePrint` missing or malformed.
 
@@ -264,6 +292,8 @@ The Creator 5 `/detail` is the AD5X schema plus these additions (full live examp
 | `zAxisCompensation` | Current Z-offset |
 
 > **Print time fields:** `estimatedTime` (remaining, seconds) and `printDuration` (elapsed, seconds) are part of the standard `/detail` schema, not Creator 5 additions. Their semantics and correct ETA derivation are documented in [HTTP REST API > Print Time Fields](HTTP-REST-API#print-time-fields-estimatedtime-and-printduration).
+>
+> **Print progress:** `printProgress` is the fraction of the file that the printer has read, by byte position. It is not a time estimate or a layer count. The printer reports no per-tool filament usage.
 
 `matlStationInfo.slotInfos[]` = `{ slotId (1-based), materialName, materialColor (#RRGGBB), hasFilament }`; `currentSlot` / `currentLoadSlot` use **0 = idle** (real slots are 1–4); `slotCnt = 4`.
 

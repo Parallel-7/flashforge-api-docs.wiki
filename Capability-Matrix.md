@@ -283,12 +283,12 @@ The firmware implements **12** commands. The **7** AD5X motion/material commands
 | Per-tool material data (`gcodeToolDatas[]`) | **No** | Yes |
 | Per-file thumbnail (`/gcodeThumb`) | Yes | Yes |
 | Material Station slot contents (`/detail`) | Yes | Yes |
-| Material matching for a file **already on the printer** | **Not possible** | Yes |
+| Material matching for a file **already on the printer** | Only with the client's own copy of the `.3mf` | Yes |
 | Material matching **at upload** (client parses the 3mf) | Yes | Yes |
 
 The Creator 5 reports **file names only**. It omits print time, filament weight, and per-tool materials. The older AD5X returns a full `gcodeListDetail` instead. Live-confirmed on a Creator 5 Pro (2026-08-05).
 
-Matching a file already on the printer needs both halves: what the file requires and what the slots hold. The Creator 5 reports the second but not the first, so the dialog cannot be offered. Do not reconstruct the missing half from the slot report or the file name — that sends the printer a mapping it never described. See [Creator 5 Series → `/gcodeList`](Creator-5-Series#gcodelist--file-names-only).
+Matching a file already on the printer needs both halves: what the file requires and what the slots hold. The Creator 5 reports the second but not the first. `/printGcode` applies mappings to any file on the printer. So a client can offer matching only if it still has its own copy of the `.3mf`. Do not reconstruct the missing half from the slot report or the file name — that sends the printer a mapping it never described. See [Creator 5 Series → `/gcodeList`](Creator-5-Series#gcodelist--file-names-only).
 
 ### Print Job Parameters
 
@@ -297,7 +297,7 @@ Matching a file already on the printer needs both halves: what the file requires
 | levelingBeforePrint | upload + print | required on `/printGcode` |
 | flowCalibration | upload + print | |
 | timeLapseVideo | upload + print | |
-| useMatlStation | **upload only** | string `"true"`/`"false"` |
-| gcodeToolCnt | **upload only** | tool count (≥1) |
-| materialMappings | **`/printGcode` only** | 5-field shape (same as AD5X); omit for single-tool |
+| useMatlStation | — | ignored by the printer; clients can send it for compatibility |
+| gcodeToolCnt | — | ignored by the printer; clients can send it for compatibility |
+| materialMappings | `/printGcode` (recommended) or upload with `printNow: "true"` | 5-field shape (same as AD5X); Base64 header on upload. Send one per tool, single-tool prints included. `.3mf` only. Never send on an upload that doesn't start the print |
 | firstLayerInspection | — | not supported on Creator 5 |
