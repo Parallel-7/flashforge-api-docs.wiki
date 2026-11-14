@@ -50,7 +50,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MPROXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "streamCtrl_cmd",
     "args": {
@@ -126,7 +126,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MPROXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "circulateCtl_cmd",
     "args": {
@@ -222,7 +222,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MPROXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "lightControl_cmd",
     "args": {

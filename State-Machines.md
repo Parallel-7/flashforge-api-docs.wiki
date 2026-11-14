@@ -68,7 +68,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 

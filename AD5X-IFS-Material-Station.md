@@ -30,7 +30,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -138,7 +138,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "msConfig_cmd",
     "args": {
@@ -187,7 +187,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "ms_cmd",
     "args": {
@@ -206,7 +206,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "ms_cmd",
     "args": {
@@ -225,7 +225,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "ms_cmd",
     "args": {
@@ -345,7 +345,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -423,7 +423,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -483,7 +483,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "msConfig_cmd",
     "args": {
@@ -528,7 +528,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "fileName": "Multicolor.gcode",
   "levelingBeforePrint": true,
   "flowCalibration": false,
@@ -559,7 +559,7 @@ Content-Type: application/json
 POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
 serialNumber: SNADVA5XXXXX
-checkCode: 12345
+checkCode: 3f9a0c1e
 fileSize: 1234567
 printNow: "true"
 levelingBeforePrint: "true"
@@ -609,7 +609,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "moveCtrl_cmd",
     "args": {
@@ -637,7 +637,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "extrudeCtrl_cmd",
     "args": {
@@ -665,7 +665,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "homingCtrl_cmd"
   }
@@ -684,7 +684,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5XXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "errorCodeCtrl_cmd",
     "args": {

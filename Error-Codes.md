@@ -28,50 +28,62 @@ The HTTP REST API (port 8898) uses a standard JSON response envelope for all end
 
 ### HTTP API Code Reference
 
-| Code | Message | Description |
-|------|---------|-------------|
-| 0 | Success | Operation completed successfully |
-| 1 | Error | Generic error occurred |
-| 2 | Invalid parameter | Request payload contains invalid parameters |
-| 3 | Unauthorized | Authentication failed (invalid serial or check code) |
-| 4 | Not found | Requested resource or file not found |
-| 5 | Busy | Printer is busy with another operation |
+The HTTP status is always 200, also when the request fails. Read the `code` field in the JSON body. An unknown path is the only exception: it returns HTTP status 404.
+
+| Code | Message | Endpoint | Cause |
+|------|---------|----------|-------|
+| 0 | `Success` | All | The request worked. |
+| -2 | `Lan mode error` | All except `/notifyWanBind` | LAN-only mode is off. Only some firmware sends this code. See [Authentication](Authentication#authentication-errors). |
+| -1 | `Parameters is error` | All that take credentials, except `/checkCode` and `/uploadGcode` | A credential field is missing, or the body is not valid JSON. |
+| -1 | `Parameters is different` | `/checkCode` | A credential field is missing. |
+| 1 | `SN is different` | All that take credentials | The serial number is wrong. |
+| 1 | `Access code is different` | All that take credentials | The check code is wrong. |
+| 2 | `Printer is busy` | `/uploadGcode` | The printer is busy. The printer checks this before the credentials. |
+| 2 | `Printer is Busy.` | `/printGcode` | The printer is not idle. |
+| 3 | `File does not exist.` | `/printGcode` | The file is not on the printer. |
+| -1 | `Parameter is error.` | `/printGcode` | `fileName` or `levelingBeforePrint` is missing. |
+| -1 | `File size is 0` | `/uploadGcode` | The `fileSize` header is 0. |
+| -1 | `Content-type is error` | `/uploadGcode` | The request is not `multipart/form-data`. |
+| -1 | `Send file error` | `/uploadGcode` | The printer could not save the file. |
+| -1 | `thumbnail error` | `/getThum` | No job is active, or the job has no thumbnail. |
+
+`/control` always returns `0 Success` after the credential check passes. The printer does not report if the command did something. See [HTTP REST API](HTTP-REST-API).
 
 ### Handling Notes
 
-- Clients should check `code === 0` for success rather than parsing the message string
-- Message case may vary ("Success" vs "success") between firmware versions
-- Error descriptions in the `message` field may provide additional context
+- Check `code === 0` for success. Do not parse the message string.
+- The same code can have different messages. Use the endpoint and the message together to find the cause.
+- The messages contain spelling and case differences (for example `Printer is busy` and `Printer is Busy.`). Do not compare them as exact strings.
 
 ### Common Error Scenarios
 
-#### Code 3 - Unauthorized
+#### Code -2: LAN Mode Error
+
+**Cause:** LAN-only mode is off on the printer.
+
+**Resolution:** Turn on LAN-only mode on the printer. On some firmware you must also restart the printer. See [Authentication](Authentication#authentication-errors).
+
+#### Code 1: Wrong Credentials
 
 **Causes:**
 
-- Invalid `serialNumber`
-- Invalid `checkCode`
-- The check code on the printer changed.
+- The serial number is wrong (`SN is different`).
+- The check code is wrong (`Access code is different`).
+- The user made a new check code on the printer.
 
-**Resolution:** Verify credentials in printer settings menu.
+**Resolution:** Read the serial number and the check code again on the printer screen.
 
-#### Code 4 - Not Found
+#### Code 2: Printer Busy
 
-**Causes:**
+**Cause:** A print or another task is active.
 
-- Requested file does not exist in `/printGcode`
-- Invalid endpoint path
+**Resolution:** Poll `/detail` until `status` is `ready`. Then send the request again.
 
-**Resolution:** Use `/gcodeList` to verify available files.
+#### Code 3: File Not Found
 
-#### Code 5 - Busy
+**Cause:** `/printGcode` names a file that is not on the printer.
 
-**Causes:**
-
-- Another operation is in progress
-- The printer performs an internal task.
-
-**Resolution:** Wait and retry the operation.
+**Resolution:** Use `/gcodeList` to get the file names.
 
 ## IFS Error Codes (AD5X Only)
 
@@ -107,33 +119,29 @@ These errors appear in `/detail` responses or in blocking dialogs when you use t
 
 Legacy TCP commands (port 8899) return plain text error messages.
 
+The messages below are for the Adventurer 5M series and the AD5X. The Creator 5 has no TCP service.
+
 ### Session Errors
 
 | Error Message | Description |
 |---------------|-------------|
-| Control Failed | Another client is connected or previous session not closed |
-| CMD M601 Received. Control Failed. | Session request rejected |
-| Error: have been connected | Session already active (M601) |
+| `CMD M601 Received.` + `Control failed.` | Another client has the control session. |
 
-**Resolution:** Wait for the existing session to time out, or send `M602` before you reconnect.
+**Resolution:** Wait for the other session to time out, or send `M602` from that client.
 
 ### File Upload Errors
 
 | Error Message | Description |
 |---------------|-------------|
-| Error: Not enough space | Insufficient storage for file upload (M28) |
-| Error: File Is Not Available | File size mismatch during upload (M29) |
+| `File Is Not Aviable` | `M29`: the received data does not match the size in `M28`. The printer spells the message this way. |
 
-**Resolution:**
+**Resolution:** Make sure that the file size matches the `M28` value. Then send the file again.
 
-- "Not enough space": Delete files from printer storage
-- "File Is Not Available": Verify file size matches M28 parameter, retransmit file
+### Unknown Commands
 
-### Command Errors
+The printer does not reject an unknown command. It replies `CMD Mxxx Received.` and `ok`, and it does nothing. A reply of `ok` does not prove that the printer supports the command. See [TCP Protocol](TCP-Protocol) for the supported commands.
 
-| Error Message | Description |
-|---------------|-------------|
-| Error: Invalid command | Unknown or malformed command |
+> **Note:** The Adventurer 3 and Adventurer 4 can use other messages. These printers are not covered here.
 
 ## Detail Response Error Fields
 
@@ -160,19 +168,18 @@ The `/detail` endpoint may include error information in the response:
 
 | Code | Strategy |
 |------|----------|
-| 1 | Retry operation, check printer state |
-| 2 | Validate request payload format |
-| 3 | Re-authenticate with correct credentials |
-| 4 | Verify resource exists before requesting |
-| 5 | Poll `/detail` until status changes from "busy" |
+| -2 | Ask the user to turn on LAN-only mode. Do not retry until the mode changes |
+| -1 | Fix the request. Do not retry the same request |
+| 1 | Ask the user for the correct serial number or check code. Do not retry |
+| 2 | Poll `/detail` until `status` is `ready`, then retry |
+| 3 | Get the file names with `/gcodeList` |
 
 ### TCP Errors
 
 | Error | Strategy |
 |-------|----------|
-| Control Failed | Wait 30 seconds and retry connection |
-| Not enough space | Use HTTP `/gcodeList` to identify and remove files |
-| File Is Not Available | Verify file integrity, retransmit |
+| `Control failed.` | Wait 30 seconds and retry connection |
+| `File Is Not Aviable` | Verify file integrity, retransmit |
 
 ### IFS Errors
 
@@ -181,14 +188,14 @@ The `/detail` endpoint may include error information in the response:
 | Poll status | Check `matlStationInfo.stateAction` during operations |
 | Retry with backoff | Implement exponential backoff for transient errors |
 | User notification | Display actionable error messages to users |
-| Recovery commands | Use `ms_cmd` with action "cancel" to abort failed operations |
+| Recovery commands | Use `ms_cmd` with `action` `2` (cancel) to stop a failed operation |
 
 ## Best Practices
 
 ### Error Handling
 
 1. Always check response `code` field, not just HTTP status
-2. Implement retry logic with exponential backoff for codes 1 and 5
+2. Retry with exponential backoff only for code 2 (busy)
 3. Log error codes for debugging and support
 4. Display user-friendly messages based on error context
 

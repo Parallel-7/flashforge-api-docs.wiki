@@ -14,6 +14,22 @@ The Adventurer 5M series (5M and 5M Pro) represents FlashForge's modern printer 
 
 Validated firmware: **3.2.7** and **5.1.8**. The HTTP routes, `/control` command set, and TCP protocol are the same in both. Firmware 5.x adds three `/detail` states (`cloud_slicing`, `sending`, `unzipping`) and four discovery-packet trailing bytes.
 
+Firmware **2.6.x** has a smaller HTTP API. It has only `/checkCode`, `/detail`, `/product`, `/uploadGcode`, `/control` and `/getThum`. The routes `/gcodeList`, `/gcodeThumb`, `/printGcode` and `/notifyWanBind` start in firmware 3.1.3. On 2.6.x these routes return HTTP status 404. Firmware 2.6.x also has no `stateCtrl_cmd`.
+
+### Cloud Mode
+
+The HTTP API behaviour in cloud mode depends on the firmware version:
+
+| Firmware | HTTP API in cloud mode |
+|----------|------------------------|
+| 2.6.x | Port 8898 is closed. |
+| 3.1.3 – 5.1.4 | Every endpoint except `/notifyWanBind` returns `{code:-2,"Lan mode error"}`. |
+| 5.1.8 and later | Available. The normal serial number and check code check applies. |
+
+See [Authentication](Authentication#authentication-errors) for all models.
+
+> **Note:** The 2.6.x route list and the cloud-mode behaviour are not yet verified on hardware.
+
 ## Authentication
 
 All HTTP endpoints require authentication:
@@ -21,7 +37,7 @@ All HTTP endpoints require authentication:
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -77,7 +93,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "jobCtl_cmd",
     "args": {
@@ -96,7 +112,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "printerCtl_cmd",
     "args": {
@@ -144,7 +160,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -204,7 +220,7 @@ Check these fields:
 POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data
 serialNumber: SNADVA5MXXXXX
-checkCode: 12345
+checkCode: 3f9a0c1e
 fileSize: 1234567
 printNow: "false"
 levelingBeforePrint: "true"
@@ -222,7 +238,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "fileName": "Benchy.gcode",
   "levelingBeforePrint": true
 }
@@ -348,8 +364,9 @@ The 5M base model supports aftermarket additions:
 ### Authentication Failure
 
 - Verify serialNumber and checkCode from printer settings
-- Check for typos in credentials
+- Check for typos in credentials. The check code has 8 characters and can contain the letters a–f.
 - Ensure headers are correct for `/uploadGcode`
+- If the response is `code: -2`, turn on LAN-only mode on the printer. See [Cloud Mode](#cloud-mode).
 
 ### Command Not Working
 

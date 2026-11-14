@@ -54,6 +54,20 @@ For complete endpoint documentation, see [HTTP REST API](HTTP-REST-API).
 
 The full route set above has been present since software 1.0.2. See [HTTP REST API](HTTP-REST-API) for the shared endpoint reference.
 
+### Cloud Mode
+
+The HTTP API behaviour in cloud mode depends on the firmware version and on the mode at start-up:
+
+| Firmware | Printer starts in cloud mode | User switches from LAN-only to cloud mode |
+|----------|------------------------------|-------------------------------------------|
+| 1.0.x | Every endpoint except `/notifyWanBind` returns `{code:-2,"Lan mode error"}` | Same |
+| 1.1.6 – 3.1.4 | Port 8898 is closed | Every endpoint except `/notifyWanBind` returns `code: -2` |
+| 3.1.5 and later | Port 8898 is closed | The API works normally until the next restart |
+
+If a client cannot connect, turn on LAN-only mode and restart the printer. See [Authentication](Authentication#authentication-errors) for all models.
+
+> **Note:** This table is not yet verified on hardware.
+
 ## AD5X-Specific Commands
 
 AD5X extends the 5M command set with material station and manual control commands.
@@ -73,6 +87,8 @@ AD5X extends the 5M command set with material station and manual control command
 | `extrudeCtrl_cmd` | Manual extrusion/retraction |
 | `homingCtrl_cmd` | Home all axes |
 | `errorCodeCtrl_cmd` | Clear error states |
+
+The four manual control commands start in firmware 1.1.6. Firmware 1.0.7 and 1.0.8 have two other commands instead, `firstLayerDetectControl_cmd` and `plateDetectControl_cmd`. Firmware 1.0.2 has none of these six commands.
 
 ### moveCtrl_cmd
 

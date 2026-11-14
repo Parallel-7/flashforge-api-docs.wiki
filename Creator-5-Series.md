@@ -36,8 +36,26 @@ Both models share productType `0x5A02`; the **PID is the only reliable family di
 | 1.9.2 | Creator 5 Pro | `endpoints_creator5_1.9.2.yaml` |
 | 1.9.4 | Creator 5 / Creator 5 Pro | Same as 1.9.2 |
 | 1.9.6 / 1.9.8 | Creator 5 / Creator 5 Pro | Same as 1.9.2 — verified against both binaries |
+| 2.0.0 (third-party build) | Creator 5 / Creator 5 Pro | Same as 1.9.2, with the changes in [Firmware 2.0.0](#firmware-200-third-party-build) |
 
 Architecture: MIPS32 LE (Ingenic), Klipper-based. Firmware is distributed via **VoxelShare only** (not sz3dp).
+
+## Firmware 2.0.0 (Third-Party Build)
+
+A third party built firmware 2.0.0 for FlashForge from the Creator 5 code base. The endpoints, field names and error codes are the same as in stock firmware. These items are different:
+
+| Item | Stock firmware | Firmware 2.0.0 |
+|------|----------------|----------------|
+| HTTP API in cloud mode | Every request except `/notifyWanBind` returns `{code:-2,"Lan mode error"}` | Available. The normal serial number and check code check applies |
+| Cloud in LAN-only mode | Off | Off |
+| Check code | Shown on the network-mode screen | Made automatically if none exists (8 lowercase letters and digits). Shown on the network-mode screen |
+| Discovery byte `0x90` | `0` = LAN-only mode, `1` = cloud mode | `1` only while the cloud session is connected |
+| `/gcodeList` | `gcodeList` only | `gcodeList` and `gcodeListDetail` (see [HTTP REST API](HTTP-REST-API)) |
+| Online firmware update check | On | Off until the user turns on "Online upgrade" |
+
+With firmware 2.0.0, a client can use the HTTP API and the FlashForge cloud at the same time. "LAN-only mode" only turns the cloud off.
+
+> **Note:** The firmware 2.0.0 behaviour is not yet verified on hardware.
 
 ## HTTP-Only Architecture
 
@@ -53,8 +71,8 @@ The Creator 5 runs the same HTTP API stack as the 5M/AD5X, but it is the **only 
 
 Identical model to the rest of the 5M family (see [Authentication](Authentication) and [Discovery Protocol](Discovery-Protocol)):
 
-- Every handler gates on **LAN mode** (`{code:-2,"Lan mode error"}` if disabled), then validates `serialNumber` + `checkCode`. Credentials are sent on **every** request — there is no session token.
-- Credential failures return precise codes: wrong serial number → `{code:1,"SN is different"}`; wrong check code → `{code:1,"Access code is different"}`; missing or malformed fields → `{code:-1,"Parameters is error"}`.
+- On stock firmware, every handler except `/notifyWanBind` gates on **LAN mode** (`{code:-2,"Lan mode error"}` if disabled). `/getThum` is also gated, although it needs no credentials. Firmware 2.0.0 has no LAN-mode gate (see [Firmware 2.0.0](#firmware-200-third-party-build)). The handler then validates `serialNumber` + `checkCode`. Credentials are sent on **every** request — there is no session token.
+- Credential failures return precise codes: wrong serial number → `{code:1,"SN is different"}`; wrong check code → `{code:1,"Access code is different"}`; missing fields or a body that is not valid JSON → `{code:-1,"Parameters is error"}`. A field that is not a string counts as an empty string, so it gives `SN is different` or `Access code is different`.
 - UDP discovery uses the standard 276-byte FlashForge packet with the PID at offset `0x88`, so the printer is discoverable without an IP scan.
 - **The discovery datagram still advertises TCP port 8899.** The Creator 5 has no TCP service. Do not use that field to pick a transport. Use the HTTP port field (8898) and the model PID instead.
 
@@ -77,7 +95,7 @@ For the full request/response schema see the endpoint YAML. Available endpoints:
 
 Unmatched paths return "page not found" (no catch-all handler).
 
-> **`/gcodeList` returns file names only** — no per-file metadata and no per-tool material data, unlike the AD5X. See [`/gcodeList` — File Names Only](#gcodelist--file-names-only).
+> **On stock firmware, `/gcodeList` returns file names only** (firmware 2.0.0 adds `gcodeListDetail`) — no per-file metadata and no per-tool material data, unlike the AD5X. See [`/gcodeList` — File Names Only](#gcodelist--file-names-only).
 
 ## `/gcodeList` — File Names Only
 

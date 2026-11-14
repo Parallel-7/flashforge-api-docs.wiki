@@ -45,16 +45,45 @@ Total Size: **276 bytes (0x114)** on firmware 3.x. **280 bytes (0x118)** on firm
 | 0x84 | 2 | uint16 | Command Port (TCP), typically 8899. Creator 5 and Creator 5 Pro report 8899 here. They run no TCP server. Use the HTTP/Event port instead |
 | 0x86 | 2 | uint16 | VID - typically 0x2B71 |
 | 0x88 | 2 | uint16 | PID - model specific, see [Printer PIDs](Printer-PIDs) |
-| 0x8A | 2 | uint16 | Status Code - 0=Ready, 1=Busy, 2=Error |
+| 0x8A | 2 | uint16 | Status Code - TCP control-session state, not the printer state. See [Status Code Field](#status-code-field) |
 | 0x8C | 2 | uint16 | Product Type (e.g., 0x5A02). Every 5M-platform model uses this value, including AD5X and Creator 5. Use the PID at 0x88 to tell the models apart |
 | 0x8E | 2 | uint16 | HTTP/Event Port - typically 8898 |
-| 0x90 | 2 | bytes | Reserved |
+| 0x90 | 1 | uint8 | Connect Mode - `0` = LAN-only mode, `1` = cloud mode. See [Connect Mode Field](#connect-mode-field) |
+| 0x91 | 1 | uint8 | Bind Status - `1` while the printer is connected to the FlashForge cloud, else `0`. See [Bind Status Field](#bind-status-field) |
 | 0x92 | 128 | char[] | Serial Number (null-terminated) |
 | 0x112 | 2+ | bytes | Firmware 3.x and Creator 5: padding. Firmware 5.x (5M / 5M Pro): product type repeated (2 bytes), fixed 0x01 (1 byte), padding |
 
 ### Status Code Field
 
-The status code at 0x8A shows basic printer state: `0` = Ready, `1` = Busy, `2` = Error. The printer updates this value only in a new discovery packet. This is a snapshot, not a live push. Poll `/detail` `status` for the current state.
+The status code at 0x8A shows the state of the TCP control session on port 8899. It is not the printer state. The value is `0` when no TCP client has control. The printer changes the value when a TCP client sends `M601` (take control) or `M602` (release control). The Creator 5 has no TCP service, so the value stays `0`.
+
+Do not use this field for ready, busy or error. Poll `/detail` `status` for the printer state.
+
+> **Note:** This meaning is not yet verified on hardware.
+
+### Connect Mode Field
+
+The byte at 0x90 shows the network mode that the user selected on the printer:
+
+- `0` = LAN-only mode. The cloud client is off.
+- `1` = cloud mode.
+
+Creator 5 firmware 2.0.0 (third-party build) uses a different rule. The byte is `1` only while the cloud session is connected, and `0` at all other times.
+
+Do not use this byte to decide if the HTTP API is available. On some firmware the HTTP API also works in cloud mode. See the table in [Authentication](Authentication#authentication-errors). On Creator 5 firmware 2.0.0, the HTTP API is available in both modes.
+
+> **Note:** The 2.0.0 behaviour is not yet verified on hardware.
+
+### Bind Status Field
+
+The byte at 0x91 shows if the printer is connected to the FlashForge cloud:
+
+- `1` = the cloud connection is active.
+- `0` = no cloud connection. This is the value after start-up, after a cloud log-out, and in LAN-only mode.
+
+The value can be `0` in cloud mode, for example while the printer connects to the cloud.
+
+> **Note:** This meaning applies to the Adventurer 5M series, the AD5X and the Creator 5. It is not yet verified on hardware.
 
 ### Detection Logic
 

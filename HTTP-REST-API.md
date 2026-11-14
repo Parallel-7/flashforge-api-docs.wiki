@@ -80,7 +80,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -226,7 +226,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -272,7 +272,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "COMMAND_NAME",
     "args": {
@@ -298,7 +298,7 @@ Controls the printer's internal LED lighting.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "lightControl_cmd",
     "args": {
@@ -319,7 +319,7 @@ Manages the current print job (pause, resume, cancel).
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "jobCtl_cmd",
     "args": {
@@ -342,7 +342,7 @@ Adjusts printer settings during an active print.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "printerCtl_cmd",
     "args": {
@@ -358,13 +358,15 @@ Adjusts printer settings during an active print.
 | Argument | Range | Description |
 |----------|-------|-------------|
 | speed | 50–500 | Print speed percentage (50–150 for 5M/Pro, up to 500 for AD5X) |
-| zAxisCompensation | -5.0 to +5.0 | Z-axis offset (mm). The printer ignores values outside this range |
+| zAxisCompensation | -5.0 to +5.0 | Z-axis offset (mm), relative to the starting offset of the job. The value replaces the last adjustment. It does not add to it. The printer ignores values outside this range |
 | chamberFan | 0-100 | Chamber fan speed, percent (0=off, 100=full). The printer clamps values above 100 to 100 |
 | coolingFan | 0-100 | Part-cooling fan speed, percent (0=off, 100=full). The printer clamps values above 100 to 100 |
 
 > Fan values are **percent (0–100)** on this endpoint. Do not send 0–255 here. The 0–255 scale applies only to the TCP `M106` command, not to `printerCtl_cmd`.
 
-**Important - Partial Updates:** Do not send default values (like 0) for fields you do not intend to change. Fields omitted from the payload are ignored (internally set to sentinel values like -200). Explicit values overwrite current settings.
+**Important - Partial Updates:** The printer applies `speed`, `chamberFan` and `coolingFan` only when the value is 0 or more. It applies `zAxisCompensation` only between −5 and +5. Send `-200` (or omit the field) for each value that you do not want to change. Do not send `0` or `100` as a default: `0` turns a fan off, and `zAxisCompensation: 0` removes the current Z adjustment. On the Creator 5, `-100` also becomes `0`, so do not use `-100` to skip a field.
+
+> **Note:** The apply rules are not yet verified on hardware.
 
 #### circulateCtl_cmd - Air Filtration Control
 
@@ -373,7 +375,7 @@ Controls the printer's internal and external air circulation/filtration fans.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "circulateCtl_cmd",
     "args": {
@@ -398,7 +400,7 @@ Controls the printer's integrated camera stream.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "streamCtrl_cmd",
     "args": {
@@ -424,7 +426,7 @@ Clears printer state dialogs that block further operations. Use this to dismiss 
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "stateCtrl_cmd",
     "args": {
@@ -447,7 +449,7 @@ Sets target temperatures for nozzle, bed, and chamber.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "temperatureCtl_cmd",
     "args": {
@@ -476,7 +478,7 @@ Changes the printer's display name.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "reName_cmd",
     "args": {
@@ -493,7 +495,7 @@ Configures automatic shutdown timing.
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "delayClose_cmd",
     "args": {
@@ -516,7 +518,7 @@ Triggers a pre-print calibration sequence (automatic bed leveling and/or input-s
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "calibration_cmd",
     "args": {
@@ -543,7 +545,7 @@ Sets the local user profile displayed on the printer (profile name and avatar). 
 ```json
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "payload": {
     "cmd": "userProfile_cmd",
     "args": {
@@ -575,7 +577,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345"
+  "checkCode": "3f9a0c1e"
 }
 ```
 
@@ -633,7 +635,11 @@ Content-Type: application/json
 }
 ```
 
-> **The AD5X is the only model that returns `gcodeListDetail`.** The Creator 5 series is newer hardware than the AD5X, but it reports *less* here. It reports no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
+**Response (Creator 5 / 5 Pro, firmware 2.0.0 third-party build):** the response has `gcodeList` and also `gcodeListDetail`. The detail array has the same fields as on the AD5X. It has at most 10 entries, in the same order as `gcodeList`. `useMatlStation` is `true` only for `.3mf` files. In `gcodeToolDatas`, `slotId` is 1-based and `toolId` is `slotId - 1`.
+
+> **Note:** The firmware 2.0.0 response is not yet verified on hardware.
+
+> **On stock Creator 5 firmware, the AD5X is the only model that returns `gcodeListDetail`.** The Creator 5 series is newer hardware than the AD5X, but it reports *less* here. It reports no print time, no filament weight, and no `gcodeToolDatas`. Live-confirmed on a Creator 5 Pro (2026-08-05).
 >
 > The Creator 5 alone gives a client too little to match materials for a file that is already on the printer. `/detail` says what each slot holds, but nothing says what the file needs. If a client reconstructs the missing half from the slot report or the file name, it sends the printer a mapping the printer never described. The file half must come from the client's own copy of the `.3mf`. `/printGcode` applies `materialMappings` to any file on the printer, not only the most recent upload. See [Creator 5 Series](Creator-5-Series#gcodelist--file-names-only).
 
@@ -651,7 +657,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "fileName": "Benchy.gcode"
 }
 ```
@@ -684,7 +690,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "fileName": "Benchy.gcode",
   "levelingBeforePrint": true
 }
@@ -706,7 +712,7 @@ Content-Type: application/json
 
 {
   "serialNumber": "SNADVA5MXXXXX",
-  "checkCode": "12345",
+  "checkCode": "3f9a0c1e",
   "fileName": "Multicolor.gcode",
   "levelingBeforePrint": true,
   "firstLayerInspection": false,
@@ -801,7 +807,7 @@ Uploads a file to the printer and optionally starts printing immediately.
 POST http://10.0.0.42:8898/uploadGcode
 Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
 serialNumber: SNADVA5MXXXXX
-checkCode: 12345
+checkCode: 3f9a0c1e
 fileSize: 1234567
 printNow: "true"
 levelingBeforePrint: "true"
@@ -829,27 +835,28 @@ Content-Type: application/octet-stream
 
 ## Machine States
 
-The `status` field in `/detail` responses indicates the printer's operational state. The table below lists the values of 5M-series firmware:
+The `status` field in `/detail` responses indicates the printer's operational state. The values depend on the model and the firmware:
 
-| Status | Description |
-|--------|-------------|
-| ready | Idle and ready to accept commands |
-| busy | Performing non-printing operation (e.g., homing) |
-| calibrate_doing | Performing calibration sequence |
-| error | Error has occurred |
-| heating | Heating nozzle or platform |
-| printing | Actively printing |
-| pausing | In process of pausing |
-| pause | Job paused |
-| canceling | In process of canceling |
-| cancel | Job cancelled |
-| completed | Job finished successfully |
-| downloading | Receiving a file or job |
-| cloud_slicing | Cloud slicing in progress (firmware 5.x) |
-| sending | Sending data to the printer (firmware 5.x) |
-| unzipping | Extracting a received file (firmware 5.x) |
+| Status | Description | 5M / 5M Pro | AD5X | Creator 5 / 5 Pro |
+|--------|-------------|-------------|------|-------------------|
+| ready | Idle and ready to accept commands | All | All | All |
+| busy | Performing non-printing operation (e.g., homing) | All | All | All |
+| calibrate_doing | Performing calibration sequence | All | All | All |
+| error | Error has occurred | All | All | All |
+| heating | Heating nozzle or platform | All | All | All |
+| printing | Actively printing | All | All | All |
+| pausing | In process of pausing | All | All | All |
+| pause | Job paused | All | All | All |
+| canceling | In process of canceling | All | All | All |
+| cancel | Job cancelled | All | All | All |
+| completed | Job finished successfully | All | All | All |
+| downloading | Receiving a file or job | All | All | All |
+| loading | Probably a filament load or unload (not yet verified on hardware) | – | – | All |
+| cloud_slicing | Cloud slicing in progress | 5.x | – | 1.9.2 and later |
+| sending | Sending data to the printer | 5.x | – | 1.9.2 and later |
+| unzipping | Extracting a received file | 5.x | – | 1.9.2 and later |
 
-The paused state is spelled `pause`. The values `working`, `paused`, and `building` do not exist on 5M-series firmware. Treat any unknown value as busy and keep polling.
+The paused state is spelled `pause`, and the cancelled state is spelled `cancel`. No model sends `paused`, `cancelled`, `working` or `building`. Treat any unknown value as busy and keep polling.
 
 ## AD5X Extended Commands
 
